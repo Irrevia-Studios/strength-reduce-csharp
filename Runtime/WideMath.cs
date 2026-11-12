@@ -1,0 +1,314 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// C# rewrite of strength_reduce widened arithmetic; see docs/PORTING.md.
+using System;
+
+namespace StrengthReduce
+{
+    internal readonly struct UInt256
+    {
+        internal UInt256(UInt128 high, UInt128 low)
+        {
+            High = high;
+            Low = low;
+        }
+
+        internal UInt128 High { get; }
+        internal UInt128 Low { get; }
+    }
+
+    internal static class WideMath
+    {
+        private const ulong Mask32 = uint.MaxValue;
+
+        internal static void RequireInitialized(ulong divisor)
+        {
+            if (divisor == 0)
+            {
+                throw new InvalidOperationException("The divisor value is uninitialized.");
+            }
+        }
+
+        internal static void RequireInitialized(UInt128 divisor)
+        {
+            if (divisor.IsZero)
+            {
+                throw new InvalidOperationException("The divisor value is uninitialized.");
+            }
+        }
+
+        internal static void RequireNonzero(ulong divisor)
+        {
+            if (divisor == 0)
+            {
+                throw new DivideByZeroException("The divisor must be nonzero.");
+            }
+        }
+
+        internal static void RequireNonzero(UInt128 divisor)
+        {
+            if (divisor.IsZero)
+            {
+                throw new DivideByZeroException("The divisor must be nonzero.");
+            }
+        }
+
+        internal static byte Narrow8(ulong value)
+        {
+            if (value > byte.MaxValue) { throw new OverflowException("Value exceeds 8 bits."); }
+            return (byte)value;
+        }
+
+        internal static ushort Narrow16(ulong value)
+        {
+            if (value > ushort.MaxValue) { throw new OverflowException("Value exceeds 16 bits."); }
+            return (ushort)value;
+        }
+
+        internal static uint Narrow32(ulong value)
+        {
+            if (value > uint.MaxValue) { throw new OverflowException("Value exceeds 32 bits."); }
+            return (uint)value;
+        }
+
+        internal static bool IsPowerOfTwo(ulong value) => value != 0 && (value & (value - 1)) == 0;
+        internal static bool IsPowerOfTwo(UInt128 value)
+            => !value.IsZero && (value & Subtract128(value, UInt128.One)).IsZero;
+
+        internal static int TrailingZeros(ulong value)
+        {
+            RequireNonzero(value);
+            int result = 0;
+            while ((value & 1) == 0)
+            {
+                value >>= 1;
+                result++;
+            }
+
+            return result;
+        }
+
+        internal static int TrailingZeros(UInt128 value)
+        {
+            RequireNonzero(value);
+            return value.Low != 0 ? TrailingZeros(value.Low) : 64 + TrailingZeros(value.High);
+        }
+
+        internal static ulong ShiftRight64(ulong value, int count)
+        {
+            if (count < 0 || count >= 64) { throw new ArgumentOutOfRangeException(nameof(count)); }
+            return value >> count;
+        }
+
+        private static ulong ShiftLeft64(ulong value, int count)
+        {
+            if (count < 0 || count >= 64) { throw new ArgumentOutOfRangeException(nameof(count)); }
+            return value << count;
+        }
+
+        internal static UInt128 ShiftLeft128(UInt128 value, int count)
+        {
+            if (count < 0 || count >= 128) { throw new ArgumentOutOfRangeException(nameof(count)); }
+            if (count == 0) { return value; }
+            if (count >= 64) { return new UInt128(ShiftLeft64(value.Low, count - 64), 0); }
+            return new UInt128((value.High << count) | (value.Low >> (64 - count)), value.Low << count);
+        }
+
+        internal static UInt128 ShiftRight128(UInt128 value, int count)
+        {
+            if (count < 0 || count >= 128) { throw new ArgumentOutOfRangeException(nameof(count)); }
+            if (count == 0) { return value; }
+            if (count >= 64) { return new UInt128(value.High >> (count - 64)); }
+            return new UInt128(value.High >> count, (value.Low >> count) | (value.High << (64 - count)));
+        }
+
+        internal static ulong Add64(ulong left, ulong right)
+        {
+            if (right > ulong.MaxValue - left)
+            {
+                throw new OverflowException("The unsigned 64-bit sum exceeds its range.");
+            }
+
+            return left + right;
+        }
+
+        private static ulong AddCarry(ulong left, ulong right, out ulong carry)
+        {
+            ulong room = ulong.MaxValue - left;
+            if (right > room)
+            {
+                carry = 1;
+                return right - room - 1;
+            }
+
+            carry = 0;
+            return left + right;
+        }
+
+        private static ulong SubtractWrapping64(ulong left, ulong right)
+            => left >= right ? left - right : ulong.MaxValue - (right - left) + 1;
+
+        private static UInt128 AddCarry128(UInt128 left, UInt128 right, out ulong carry)
+        {
+            ulong low = AddCarry(left.Low, right.Low, out ulong lowCarry);
+            ulong high = AddCarry(left.High, right.High, out ulong firstCarry);
+            high = AddCarry(high, lowCarry, out ulong secondCarry);
+            carry = firstCarry | secondCarry;
+            return new UInt128(high, low);
+        }
+
+        internal static UInt128 Add128(UInt128 left, UInt128 right)
+        {
+            UInt128 result = AddCarry128(left, right, out ulong carry);
+            if (carry != 0) { throw new OverflowException("The unsigned 128-bit sum exceeds its range."); }
+            return result;
+        }
+
+        private static UInt128 SubtractWrapping128(UInt128 left, UInt128 right)
+        {
+            ulong borrow = left.Low < right.Low ? 1UL : 0UL;
+            ulong low = SubtractWrapping64(left.Low, right.Low);
+            ulong high = SubtractWrapping64(SubtractWrapping64(left.High, right.High), borrow);
+            return new UInt128(high, low);
+        }
+
+        internal static UInt128 Subtract128(UInt128 left, UInt128 right)
+        {
+            if (left < right) { throw new OverflowException("The unsigned difference would be negative."); }
+            return SubtractWrapping128(left, right);
+        }
+
+        internal static UInt128 Multiply64(ulong left, ulong right)
+        {
+            ulong leftLow = left & Mask32;
+            ulong leftHigh = left >> 32;
+            ulong rightLow = right & Mask32;
+            ulong rightHigh = right >> 32;
+            // Each scalar product has two 32-bit factors and fits in 64 bits.
+            ulong lowProduct = leftLow * rightLow;
+            ulong middle = Add64(leftHigh * rightLow, lowProduct >> 32);
+            ulong high = middle >> 32;
+            middle = Add64(leftLow * rightHigh, middle & Mask32);
+            high = Add64(Add64(high, leftHigh * rightHigh), middle >> 32);
+            return new UInt128(high, (middle << 32) | (lowProduct & Mask32));
+        }
+
+        internal static UInt256 Multiply128(UInt128 left, UInt128 right)
+        {
+            UInt128 p00 = Multiply64(left.Low, right.Low);
+            UInt128 p01 = Multiply64(left.Low, right.High);
+            UInt128 p10 = Multiply64(left.High, right.Low);
+            UInt128 p11 = Multiply64(left.High, right.High);
+            ulong limb1 = AddCarry(p00.High, p01.Low, out ulong c1);
+            limb1 = AddCarry(limb1, p10.Low, out ulong c2);
+            ulong limb2 = AddCarry(p01.High, p10.High, out ulong c3);
+            limb2 = AddCarry(limb2, p11.Low, out ulong c4);
+            limb2 = AddCarry(limb2, c1 + c2, out ulong c5);
+            ulong limb3 = Add64(p11.High, c3 + c4 + c5);
+            return new UInt256(new UInt128(limb3, limb2), new UInt128(limb1, p00.Low));
+        }
+
+        internal static UInt128 MultiplyUpper256(UInt128 multiplierHigh, UInt128 multiplierLow, UInt128 value)
+        {
+            UInt256 low = Multiply128(multiplierLow, value);
+            UInt256 high = Multiply128(multiplierHigh, value);
+            // The low product contributes only its carry into the top 128 bits.
+            _ = AddCarry128(low.High, high.Low, out ulong carry);
+            return Add128(high.High, new UInt128(carry));
+        }
+
+        internal static UInt128 DivideMax128By64(ulong divisor)
+        {
+            RequireNonzero(divisor);
+            ulong remainder = 0;
+            ulong high = 0;
+            ulong low = 0;
+            for (int bit = 127; bit >= 0; bit--)
+            {
+                bool carry = (remainder >> 63) != 0;
+                remainder = (remainder << 1) | 1;
+                if (carry || remainder >= divisor)
+                {
+                    remainder = SubtractWrapping64(remainder, divisor);
+                    if (bit >= 64) { high |= ShiftLeft64(1, bit - 64); }
+                    else { low |= ShiftLeft64(1, bit); }
+                }
+            }
+
+            return new UInt128(high, low);
+        }
+
+        internal static UInt256 DivideMax256By128(UInt128 divisor)
+        {
+            RequireNonzero(divisor);
+            UInt128 remainder = UInt128.Zero;
+            ulong limb0 = 0;
+            ulong limb1 = 0;
+            ulong limb2 = 0;
+            ulong limb3 = 0;
+            for (int bit = 255; bit >= 0; bit--)
+            {
+                bool carry = (remainder.High >> 63) != 0;
+                remainder = ShiftLeft128(remainder, 1) | UInt128.One;
+                if (carry || remainder >= divisor)
+                {
+                    // A carried top bit makes the mathematical subtraction nonnegative.
+                    remainder = SubtractWrapping128(remainder, divisor);
+                    if (bit >= 192) { limb3 |= ShiftLeft64(1, bit - 192); }
+                    else if (bit >= 128) { limb2 |= ShiftLeft64(1, bit - 128); }
+                    else if (bit >= 64) { limb1 |= ShiftLeft64(1, bit - 64); }
+                    else { limb0 |= ShiftLeft64(1, bit); }
+                }
+            }
+
+            return new UInt256(new UInt128(limb3, limb2), new UInt128(limb1, limb0));
+        }
+
+        internal static UInt256 Increment256(UInt256 value)
+        {
+            UInt128 low = AddCarry128(value.Low, UInt128.One, out ulong carry);
+            return new UInt256(Add128(value.High, new UInt128(carry)), low);
+        }
+
+        internal static (UInt128 Quotient, UInt128 Remainder) DivRem128(UInt128 numerator, UInt128 divisor)
+        {
+            RequireNonzero(divisor);
+            UInt128 quotient = UInt128.Zero;
+            UInt128 remainder = UInt128.Zero;
+            for (int bit = 127; bit >= 0; bit--)
+            {
+                bool carry = (remainder.High >> 63) != 0;
+                ulong input = bit >= 64 ? ShiftRight64(numerator.High, bit - 64) : ShiftRight64(numerator.Low, bit);
+                remainder = ShiftLeft128(remainder, 1) | new UInt128(input & 1);
+                if (carry || remainder >= divisor)
+                {
+                    remainder = SubtractWrapping128(remainder, divisor);
+                    quotient |= bit >= 64 ? new UInt128(ShiftLeft64(1, bit - 64), 0) : new UInt128(ShiftLeft64(1, bit));
+                }
+            }
+
+            return (quotient, remainder);
+        }
+
+        internal static ulong Remainder64(ulong numerator, ulong quotient, ulong divisor)
+        {
+            UInt128 product = Multiply64(quotient, divisor);
+            if (product.High != 0 || product.Low > numerator)
+            {
+                throw new OverflowException("The quotient product exceeds the numerator.");
+            }
+
+            return numerator - product.Low;
+        }
+
+        internal static UInt128 Remainder128(UInt128 numerator, UInt128 quotient, UInt128 divisor)
+        {
+            UInt256 product = Multiply128(quotient, divisor);
+            if (!product.High.IsZero || product.Low > numerator)
+            {
+                throw new OverflowException("The quotient product exceeds the numerator.");
+            }
+
+            return Subtract128(numerator, product.Low);
+        }
+    }
+}

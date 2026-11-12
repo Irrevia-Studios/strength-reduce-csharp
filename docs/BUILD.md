@@ -2,7 +2,8 @@
 
 Install the SDK version in global.json from the official .NET distribution and
 verify its published archive checksum. Put its `dotnet` executable on PATH.
-The .NET Standard 2.1 and .NET 10 reference packs come with that SDK.
+The SDK supplies the .NET 10 reference pack. Install NETStandard.Library.Ref
+2.1.0 from its official distribution into the SDK's packs directory when absent.
 Build and verification use empty package feeds and disable telemetry and update
 notifications. No external NuGet package is required.
 
