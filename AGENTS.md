@@ -12,7 +12,7 @@ documentation, tests, packaging, and commit messages.
 | Portable wide arithmetic | Runtime/UInt128.cs, Runtime/WideMath.cs |
 | Unity assembly and package | Runtime/StrengthReduce.asmdef, package.json |
 | Compiler and build policy | build.py, Directory.Build.props, global.json, NuGet.Config |
-| Oracles, matrix, and evidence | verify.py, tests/, verification/ |
+| Oracles, matrix, and evidence | verify.py, tests~/, verification/ |
 | Upstream reference and review tooling | vendor/ |
 
 Read [BUILD.md](docs/BUILD.md), [CONTRACT.md](docs/CONTRACT.md), and

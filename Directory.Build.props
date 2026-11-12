@@ -10,6 +10,7 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <Deterministic>true</Deterministic>
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <UseSharedCompilation>false</UseSharedCompilation>
     <NuGetAudit>false</NuGetAudit>
     <RestoreIgnoreFailedSources>false</RestoreIgnoreFailedSources>
     <CheckForOverflowUnderflow Condition="'$(Configuration)' == 'Debug'">true</CheckForOverflowUnderflow>

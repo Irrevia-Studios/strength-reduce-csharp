@@ -131,34 +131,31 @@ namespace StrengthReduce
             return left + right;
         }
 
-        private static ulong AddCarry(ulong left, ulong right, out ulong carry)
+        private static (ulong Value, ulong Carry) AddCarry(ulong left, ulong right)
         {
             ulong room = ulong.MaxValue - left;
             if (right > room)
             {
-                carry = 1;
-                return right - room - 1;
+                return (right - room - 1, 1);
             }
 
-            carry = 0;
-            return left + right;
+            return (left + right, 0);
         }
 
         private static ulong SubtractWrapping64(ulong left, ulong right)
             => left >= right ? left - right : ulong.MaxValue - (right - left) + 1;
 
-        private static UInt128 AddCarry128(UInt128 left, UInt128 right, out ulong carry)
+        private static (UInt128 Value, ulong Carry) AddCarry128(UInt128 left, UInt128 right)
         {
-            ulong low = AddCarry(left.Low, right.Low, out ulong lowCarry);
-            ulong high = AddCarry(left.High, right.High, out ulong firstCarry);
-            high = AddCarry(high, lowCarry, out ulong secondCarry);
-            carry = firstCarry | secondCarry;
-            return new UInt128(high, low);
+            (ulong low, ulong lowCarry) = AddCarry(left.Low, right.Low);
+            (ulong high, ulong firstCarry) = AddCarry(left.High, right.High);
+            (ulong highValue, ulong secondCarry) = AddCarry(high, lowCarry);
+            return (new UInt128(highValue, low), firstCarry | secondCarry);
         }
 
         internal static UInt128 Add128(UInt128 left, UInt128 right)
         {
-            UInt128 result = AddCarry128(left, right, out ulong carry);
+            (UInt128 result, ulong carry) = AddCarry128(left, right);
             if (carry != 0) { throw new OverflowException("The unsigned 128-bit sum exceeds its range."); }
             return result;
         }
@@ -198,11 +195,11 @@ namespace StrengthReduce
             UInt128 p01 = Multiply64(left.Low, right.High);
             UInt128 p10 = Multiply64(left.High, right.Low);
             UInt128 p11 = Multiply64(left.High, right.High);
-            ulong limb1 = AddCarry(p00.High, p01.Low, out ulong c1);
-            limb1 = AddCarry(limb1, p10.Low, out ulong c2);
-            ulong limb2 = AddCarry(p01.High, p10.High, out ulong c3);
-            limb2 = AddCarry(limb2, p11.Low, out ulong c4);
-            limb2 = AddCarry(limb2, c1 + c2, out ulong c5);
+            (ulong middle1, ulong c1) = AddCarry(p00.High, p01.Low);
+            (ulong limb1, ulong c2) = AddCarry(middle1, p10.Low);
+            (ulong middle2, ulong c3) = AddCarry(p01.High, p10.High);
+            (ulong middle3, ulong c4) = AddCarry(middle2, p11.Low);
+            (ulong limb2, ulong c5) = AddCarry(middle3, c1 + c2);
             ulong limb3 = Add64(p11.High, c3 + c4 + c5);
             return new UInt256(new UInt128(limb3, limb2), new UInt128(limb1, p00.Low));
         }
@@ -212,7 +209,7 @@ namespace StrengthReduce
             UInt256 low = Multiply128(multiplierLow, value);
             UInt256 high = Multiply128(multiplierHigh, value);
             // The low product contributes only its carry into the top 128 bits.
-            _ = AddCarry128(low.High, high.Low, out ulong carry);
+            (UInt128 _, ulong carry) = AddCarry128(low.High, high.Low);
             return Add128(high.High, new UInt128(carry));
         }
 
@@ -265,7 +262,7 @@ namespace StrengthReduce
 
         internal static UInt256 Increment256(UInt256 value)
         {
-            UInt128 low = AddCarry128(value.Low, UInt128.One, out ulong carry);
+            (UInt128 low, ulong carry) = AddCarry128(value.Low, UInt128.One);
             return new UInt256(Add128(value.High, new UInt128(carry)), low);
         }
 
