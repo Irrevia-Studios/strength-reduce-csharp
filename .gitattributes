@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.cs text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+vendor/** -text -eol
+vendor/** linguist-vendored
+verification/** linguist-generated
+verification/**/*.log -whitespace

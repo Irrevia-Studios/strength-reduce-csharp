@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+builds/
+__pycache__/
+*.pyc
+*.user
+*.suo
+.vs/
+.idea/
+Library/
+Temp/
+Logs/
+UserSettings/
