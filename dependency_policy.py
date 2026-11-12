@@ -34,6 +34,8 @@ def check(root):
                         ('WarningLevel', '9999'), ('GenerateDocumentationFile', 'true'),
                         ('Nullable', 'enable'), ('Deterministic', 'true')]:
         require(props.findtext('.//' + name) == value, 'Missing compiler policy: ' + name)
+    excludes = props.findtext('.//DefaultItemExcludes', '')
+    require('**/bin/**' in excludes and '**/obj/**' in excludes, 'Nested build artifacts must be excluded from source/reference candidates')
     runtime = list((root / 'Runtime').glob('*.cs'))
     require(len(runtime) == 8, 'Unexpected runtime source inventory')
     forbidden = r'\b(unsafe|unchecked|stackalloc|DllImport|MemoryMarshal|Marshal|BigInteger|Il2CppSetOption)\b'

@@ -38,3 +38,8 @@ profiles, two Rust overflow modes, IL inspection, JIT and Rust code generation,
 review-tool validator tests, source import inventory, and provenance checks.
 The Unity sample is compiled and exercised against a minimal desktop API model;
 that check does not execute the Unity engine.
+
+Default source items exclude nested bin/ and obj/ directories. Every runtime
+test verifies that its loaded library copy has the exact hash of the selected
+build, so another configuration or an old local output cannot supply evidence
+for that profile.

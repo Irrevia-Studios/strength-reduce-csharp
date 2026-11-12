@@ -14,6 +14,7 @@
     <Deterministic>true</Deterministic>
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
     <UseSharedCompilation>false</UseSharedCompilation>
+    <DefaultItemExcludes>$(DefaultItemExcludes);**/bin/**;**/obj/**;builds/**;vendor/**</DefaultItemExcludes>
     <NuGetAudit>false</NuGetAudit>
     <RestoreIgnoreFailedSources>false</RestoreIgnoreFailedSources>
     <CheckForOverflowUnderflow Condition="'$(Configuration)' == 'Debug'">true</CheckForOverflowUnderflow>

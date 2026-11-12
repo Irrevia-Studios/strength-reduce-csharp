@@ -20,6 +20,12 @@ unsafe code disabled. Desktop verification source lives under tests~, which
 Unity ignores under its [package layout rules](https://docs.unity3d.com/2022.3/Documentation/Manual/cus-layout.html).
 Samples~ stays outside compilation until a sample is imported.
 
+The repository's SDK build enables all compiler warning waves and applicable
+SDK analyzers as errors. Unity uses the host project's compiler and analyzer
+configuration; run the [offline SDK gate](BUILD.md) for each source integration.
+Unity-specific analyzer setup follows its
+[Roslyn analyzer guide](https://docs.unity3d.com/2022.3/Documentation/Manual/roslyn-analyzers.html).
+
 ## Code example
 
 ```csharp
