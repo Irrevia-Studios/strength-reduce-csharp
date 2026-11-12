@@ -1,6 +1,6 @@
 # security-audit
 
-A coding-agent skill that turns your agent into a security auditor. It orchestrates isolated agents through reconnaissance, coverage-led hunting, candidate validation, structured output, independent record verification, and target-neutral reporting.
+A coding-agent skill that turns your agent into a security auditor. It supports a single reviewer or optional delegated agents through reconnaissance, coverage-led hunting, candidate validation, structured output, final record review, and target-neutral reporting.
 
 This is the skill that seeded Cloudflare's vulnerability discovery harness, described in [Build your own vulnerability harness](https://blog.cloudflare.com/build-your-own-vulnerability-harness). The harness grew into a multi-stage, fleet-wide system; this skill is the single-repo starting point it evolved from.
 
@@ -10,9 +10,9 @@ The skill runs a structured audit in six phases:
 
 1. **Reconnaissance** -- map architecture, trust boundaries, input surfaces, prior evidence, and deterministic coverage in `architecture.md` and `coverage-ledger.json`.
 2. **Coverage-led hunting** -- assign isolated hunters from ledger units, record their checks, and use coverage critics to find gaps.
-3. **Candidate validation** -- give every unique candidate to a fresh verifier that tries to disprove it.
+3. **Candidate validation** -- give every unique candidate a dedicated disconfirmation pass; a separate verifier is optional.
 4. **Structured output** -- write `confirmed`, `needs_validation`, and `rejected` records to `findings.json` and validate them against `report-schema.json`.
-5. **Independent record verification** -- fresh agents verify final source claims. Material replacements receive another independent verifier.
+5. **Final record review** -- recheck source claims and material replacements; record whether review used one reviewer or independent reviewers.
 6. **Target-neutral reporting** -- derive `REPORT.md`, `FINDINGS-DETAIL.md`, and `NEEDS-VALIDATION.md` from the verified records and coverage ledger.
 
 The parent runs `validate-coverage-ledger.cjs` after creating the ledger and after each later ledger update. It runs `validate-findings.cjs` in Phase 4 and again after every Phase 5 replacement.
@@ -81,18 +81,25 @@ find security vulnerabilities in ./src
 do a security review, output to ~/audits/my-project
 ```
 
-The skill activates automatically when the request matches its trigger (security audit, find vulnerabilities, pen-test the code, etc.). A direct codebase audit or pen-test request uses full audit mode. Security questions and focused vulnerability work use guidance mode unless you request report artifacts. In full audit mode, an unspecified output directory defaults to `~/security-audit-skill/<repo-name>/run-<N>`. The workflow writes inside the target repository only when you explicitly select a directory that version control ignores.
+The skill activates automatically when the request matches its trigger (security audit, find vulnerabilities, pen-test the code, etc.). A direct codebase audit or pen-test request uses full audit mode. Security questions and focused reviews use guidance mode unless you request report artifacts. Choose output paths from the task and repository conventions, preserving unrelated files.
 
-## Requirements
+## Execution and tooling
 
-- A coding agent with a model that supports tool use and parallel sub-agents
-- Node.js for the zero-dependency findings and coverage-ledger validators
-- An OS-enforced sandbox for target-controlled builds, tests, processes, browsers, emulators, fuzzers, and fixtures. It must disable external networking, use a sanitized allowlisted environment, enforce resource limits, and allow writes only to assigned scratch paths. Without these controls, the workflow keeps the lead as `needs_validation` instead of executing target code.
+A single reviewer can perform the workflow. Parallel sub-agents are optional and
+require task authorization. Node.js is needed only to run the bundled validators.
+
+The operator secures the execution environment. Root, unsandboxed execution,
+networking, writable source/toolchains and dependency installation are permitted
+when the task requires and authorizes them. Follow enforced platform restrictions
+and repository-specific policies. There is no mandatory sandbox, network-off,
+empty-environment, scratch-only write or low-resource requirement. Record actual
+conditions and keep secrets out of evidence. Missing isolation or delegation alone
+does not turn an otherwise testable finding into needs_validation.
 
 ## Design principles
 
 - **Only confirm established boundary failures.** Keep a source-grounded blocked lead as `needs_validation` with its exact unresolved fact.
-- **Adversarial validation.** The agent that checks a finding is never the agent that found it.
+- **Adversarial validation.** Try to disprove each candidate in a dedicated pass; disclose when the same reviewer performs that pass.
 - **Severity requires impact.** Likelihood x impact, not deviation from a checklist.
 - **Defense-in-depth gaps are not vulnerabilities.** If Layer A prevents the attack, the absence of Layer B is a hardening note.
 - **Multiple runs improve coverage.** In our test runs, a single run found roughly half of the vulnerabilities that repeated runs found in total.

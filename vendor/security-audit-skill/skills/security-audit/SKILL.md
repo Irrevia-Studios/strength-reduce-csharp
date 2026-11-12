@@ -5,133 +5,105 @@ description: Security guidance and vulnerability review for codebases, APIs, ser
 
 # Security Audit
 
-Find vulnerabilities that violate a real trust boundary, then give owners the source evidence, safe reproduction, priority, and smallest effective fix. This is a defensive, source-first workflow. A candidate without a concrete affected principal, resource, or security outcome is not a confirmed finding.
+Find vulnerabilities that violate a real trust boundary. Give owners source evidence,
+reproduction, priority and the smallest effective fix. A candidate without a concrete
+affected principal, resource or security outcome is not a confirmed finding.
 
 ## Operating modes
 
-This skill is guidance by default. Loading it does not authorize the complete audit workflow or file creation.
+Use focused guidance for specific questions and source reviews. Use the six-phase
+workflow for an explicit full audit or requested report. Do not create a full report
+merely because this skill was loaded. Follow the task's existing scope and authority.
 
-- **Guidance mode**: For security questions, focused reviews, methodology, triage, or investigation of specific findings, use only the relevant parts of this skill. Do not automatically run all six phases, create an output directory, or write audit artifacts. You may launch focused agents when useful; they return results to the current task.
-- **Full audit mode**: Use the complete workflow when the user explicitly asks to audit or pen-test a codebase, asks for a full, comprehensive, or end-to-end security review, or requests report artifacts. Run all six phases and write the files defined below.
+## Reviewers and execution
 
-If the request could mean either mode, ask one focused question before creating files or starting the complete workflow.
+A single reviewer can perform every phase sequentially. Tool use depends on the
+available environment; parallel sub-agents are optional, never a prerequisite.
+Delegate only when available and authorized. The role names parent, hunter, critic
+and verifier describe responsibilities, not a required number of people or models.
 
-## Platform terminology
+Use a separate disconfirmation pass for candidate validation and a final consistency
+pass. An independent reviewer can strengthen either pass, but lack of one does not
+block execution or confirmation supported by complete evidence. Record the actual
+review mode and do not describe a single-reviewer pass as independent verification.
 
-This skill is agent-neutral:
+Root, unsandboxed execution, network access, real OS interfaces, writable source and
+toolchains, and dependency installation may be necessary for system-code validation.
+They are permitted when authorized by the task and allowed by the environment.
+The operator is responsible for securing the host, choosing privileges, isolation,
+credentials, network access, working directories, resource limits and retention.
+There is no universal sandbox, network-off, empty-environment, read-only mount,
+scratch-only write or low-resource prerequisite. Do not bypass enforced platform
+restrictions. Preserve repository-specific offline and dependency policies.
 
-- **Parent** is the agent that coordinates the run and owns shared state.
-- **Task tool** is the platform's delegation or sub-agent mechanism.
-- **`research` agent** is a delegated agent for focused source exploration and factual verification.
-- **`general` agent** is a delegated agent for broad investigation and bounded local execution.
-- **`subagent_type:`** in a heading names which of these two delegated agent roles runs that work.
+Record the actual execution conditions needed to reproduce the result. Keep secrets
+out of commands, logs and retained artifacts. Use fixtures and dummy data where they
+answer the question; use authorized real-system observations when they are necessary.
+Do not assume permission to affect unrelated systems, identities or data, publish,
+modify releases or spend paid resources. Work that is genuinely unavailable remains
+needs_validation with the exact missing fact; an absent sandbox or sub-agent alone
+is not a validation blocker.
 
-Use equivalent platform capabilities while preserving role, write-isolation, prompt, and independence boundaries.
+Read source before executing unfamiliar scripts. Make source changes and run builds,
+tests, browsers, emulators or fuzzers within the task's authorization. Preserve
+unrelated edits and distinguish pre-fix evidence from changed-source validation.
 
-## Universal execution safety
+## Full audit setup and records
 
-These rules apply in both operating modes. Source inspection is read-only. Run target-controlled builds, tests, processes, browsers, emulators, fuzzers, and fixture processing only inside an OS-enforced sandbox that provides all of these controls:
+Resolve the skill directory, target repository, source ref and dirty state, scope,
+selected companions and output directory. Use task/repository conventions for the
+output directory and avoid overwriting unrelated results. For structured report output, the coordinator maintains:
 
-- no external network; use only an isolated loopback namespace when the check needs local client/server traffic;
-- an empty environment populated from an explicit allowlist with safe values, with scratch-local `HOME`, temporary directories, and caches;
-- a read-only target and toolchain, with the target-controlled process able to write only inside its assigned `scratch/` directory; and
-- explicit low CPU, memory, process, file-size, disk, and wall-clock limits.
+- run-metadata.json
+- architecture.md
+- coverage-ledger.json
+- findings.json
+- REPORT.md
+- FINDINGS-DETAIL.md
+- NEEDS-VALIDATION.md
 
-The agent, outside the target-controlled process, may make a disposable source copy in an assigned `scratch/` directory when a build must write beside source. In guidance mode, do not retain target-controlled files. In full audit mode, only trusted parent-side code may promote the minimum non-secret result to retained `artifacts/` using the procedure under Write isolation. Never expose a retained output directory (other than the agent's own assigned `scratch/`), another agent's directory, the host home directory, credentials, sockets, or shared services to target code. Do not install dependencies or let builds fetch them. Use only tools and dependencies already available locally. If every control cannot be enforced, do not execute target code: report the missing sandbox capability as a needs-validation blocker and give a safe validation plan.
+Record run_id, repo, target, source_ref, profile, scope_paths, budget (null if unset),
+execution_policy (the actual operator-managed setup), selected companions, prior-run
+paths, reviewer/pass ownership, review_mode and run_status. Record actual root,
+network and isolation choices, rather than asserting a sandbox was used.
 
-Use dummy principals, fixtures, and secrets. Do not probe deployed endpoints, external services, shared infrastructure, production identities, other users' data, or live control planes. Do not test availability against a live or shared process, publish artifacts, alter releases, spend paid API quota, or continue beyond the minimum local effect needed to establish a defect. If the decisive fact is outside source or the sandboxed fixture, report it as needing validation.
+The ledger's agent_id can identify a sequential review pass. Record its actual actor
+in run metadata. Distinct pass IDs preserve reassignment history without implying
+multiple agents or independent review. Keep the validators' canonical ID syntax.
 
-## Full audit setup
+## Artifact retention
 
-In full audit mode, resolve these values before reconnaissance:
+Build and test outputs may use the authorized workspace and system paths. The
+operator chooses isolation and file-handling protections suitable for those inputs;
+a directory-descriptor promotion pipeline is not mandatory. Verify retained files
+are the intended non-secret outputs, retain their source/configuration identity, and
+avoid blindly following untrusted links or special files while collecting evidence.
 
-- **Skill directory**: the absolute directory containing this `SKILL.md`.
-- **Target**: the absolute repository root under review.
-- **Repo name**: a stable repository identifier from the directory or local Git remote.
-- **Output directory**: a new writable directory outside the target, defaulting to `~/security-audit-skill/<repo-name>/run-<N>`, where `<N>` is the next unused integer. Use a directory inside the target only when the user explicitly selects it and the parent verifies that version control ignores the whole directory. Otherwise stop and request an external path.
-- **Source ref**: the reviewed commit and whether the worktree is dirty. Do not treat unreviewed generated or modified files as another revision.
+For ledger compatibility, collect selected evidence under
+agents/<check.agent_id>/artifacts/. This is an evidence layout, not an execution
+sandbox. A single reviewer may write shared records and its pass artifacts directly.
+Record exact commands, inputs, relevant non-secret environment settings and results.
+Do not dump credentials or the complete ambient environment.
 
-### Write isolation
+## Coverage, profiles and budget
 
-The parent creates and is the only writer of shared run files:
+Build a deterministic coverage plan before hunting. Review current source for prior
+findings and coverage units; a prior commit or passing run alone does not establish
+that relevant code and conditions remain unchanged. Carry unchanged evidence with
+its provenance, revalidate changed paths, and retain unresolved or deferred work.
+Never suppress coverage merely because a prior run marked a unit covered.
 
-- `run-metadata.json`
-- `architecture.md`
-- `coverage-ledger.json`
-- `findings.json`
-- `REPORT.md`
-- `FINDINGS-DETAIL.md`
-- `NEEDS-VALIDATION.md`
+Use quick, standard or deep according to scope and available time. Quick is a bounded
+pass with one coverage review; standard uses the workflow below; deep adds lifecycle,
+subsystem and disconfirmation passes. Scoped runs state their excluded paths.
+Profiles change breadth, not the evidence required for a finding.
 
-Each hunter or verifier receives a unique root under `<output-dir>/agents/<agent-id>/`, with separate `scratch/` and `artifacts/` directories. Canonical agent IDs match `^[a-z0-9][a-z0-9_-]{0,63}$` and must not equal a Windows device name such as `con`, `prn`, `aux`, `nul`, `com1` through `com9`, or `lpt1` through `lpt9`. Lowercase IDs prevent case-fold collisions. The agent and every target-controlled process may write only to `scratch/`; retained `artifacts/` is parent-owned, is never exposed to the sandbox, and is writable only by trusted parent-side promotion code. Agents may not change shared files, target source, retained artifacts, or another agent's directory. Do not use `/tmp` or the host home directory as a writable fallback.
-
-Before execution, the parent opens and retains trusted, non-inheritable directory descriptors for the agent's `scratch/` and `artifacts/` roots, and records an allowlist of expected scratch-relative artifact files plus explicit per-file and cumulative byte limits. Never pass those descriptors to the agent or sandbox. After the sandbox and all its processes terminate, trusted parent-side code promotes each allowlisted file separately:
-
-1. Validate the declared relative path: reject absolute, empty, `.`, `..`, or symlinked components.
-2. Walk each parent component from the retained scratch-root descriptor with no-follow directory-relative operations; never reopen by path.
-3. Open the leaf no-follow and nonblocking.
-4. Verify with `fstat` that it is a regular file with link count exactly one and within the recorded per-file and cumulative byte limits.
-5. Enforce those limits again while reading from that descriptor.
-6. Copy exactly the verified size, repeat `fstat`, and reject a changed identity, type, link count, or size.
-7. For the destination, walk every parent component from the retained artifacts-root descriptor with no-follow directory-relative operations; require each existing component to be a real directory, and create any missing directory exclusively before reopening and verifying it no-follow.
-8. Create the leaf exclusively without following links, verify that the opened destination is a regular file with link count exactly one, and copy from the verified source descriptor without reopening either path.
-9. Use equivalent race-safe APIs on non-POSIX systems.
-10. Never recursively copy or glob scratch, extract an archive into artifacts, or open or promote a symlink, FIFO, socket, device, directory, hard-linked file, changing file, or file that exceeds its bound.
-11. If any check is unavailable, cannot be enforced, or fails, discard the scratch entry; if it is decisive evidence, retain `needs_validation` with the exact promotion blocker.
-
-[HUNTING.md](HUNTING.md) and [VALIDATION-AND-REPORTING.md](VALIDATION-AND-REPORTING.md) carry this procedure as one identical fenced block for hunter and verifier prompts; it states the same rules in the same order as this list.
-
-For a reproduced check, record the command, exact test input, sandbox limits, and only the allowlisted environment variable names plus safe non-secret values needed to reproduce it. Never capture or copy the ambient environment, inherited variables, credential values, authentication state, or unrelated host paths. Launch from an empty environment rather than trying to redact one after execution.
-
-Before delegation, the parent writes `run-metadata.json` with at least `run_id`, `repo`, `target`, `source_ref`, `profile`, `scope_paths`, `budget` (null if unset), `execution_policy: "sandboxed-source-and-local-only"`, selected companion files, prior-run paths, shared-file owners, and `run_status: "in_progress"`. Update metadata only when those facts change; candidate state belongs in the coverage ledger and `findings.json`.
-
-## Full audit planning
-
-The coverage, prior-run, profile, and budget requirements in this section apply only in full audit mode.
-
-### Coverage and prior runs
-
-No one pass is complete. Build a deterministic coverage plan before hunting and update it after every agent result. [RECONNAISSANCE.md](RECONNAISSANCE.md) defines the stable coverage units and [HUNTING.md](HUNTING.md) defines coverage-critic waves. The parent alone updates the ledger.
-
-If prior runs exist, read every compatible `coverage-ledger.json` and `findings.json` before planning the current run:
-
-1. Compare the relevant current source with each prior record and unit. A prior source ref alone is not evidence that a path is unchanged.
-2. Carry a prior `confirmed` record into the current candidate set only when its relevant source and conditions are unchanged and its evidence still meets the current contract. Link it to a current ledger unit seeded `planned`, preserve its fingerprint, exclude only that carried root cause from hunters, and send the carried record through the current final verification path; the Phase 3 verifier that re-checks it becomes that unit's assignment owner and moves it to `candidate`.
-3. When relevant source for a prior `confirmed` record changed, create a current planned revalidation unit. Do not put that record on the hunter exclusion list. It remains confirmed only if current independent validation establishes the current path and result.
-4. Make prior `needs_validation`, `deferred`, `blocked`, `out_of_scope`, and any changed-source unit current work. A still-external `needs_validation` record may be carried only after the current source trace is checked and linked by fingerprint to a current `planned` unit whose verifier re-check supplies its owner and evidence; the record keeps the unresolved blocker. These prior states never suppress a current unit.
-5. A prior same-source covered unit may inform priority, but it remains visible in the current ledger. A prior `rejected` record suppresses only the unchanged failed claim, not coverage of its unit; changed evidence creates current work.
-6. Read the prior profile and scope. A prior `quick` or scoped ledger contributes only its recorded evidence and gaps, never an implied "rest is fine."
-
-If no prior ledger exists, say so in the final coverage statement. Never imply that one run exhausts the target.
-
-### Run profiles and scope
-
-During full audit setup, pick a profile from the user's request or propose one from the target's size and stakes. Record it in `run-metadata.json` (`profile`, `scope_paths`) and state it in the report. The default is `standard`.
-
-- **`quick`** — a bounded pass for small targets, re-runs, or a fast first look. Coarsen ledger units to surface × boundary × attack class (subsystem uses the fixed canonical `profile/quick/all-in-scope-subsystems` identifier), run exactly one hunter wave followed by exactly one final coverage-critic pass, and use one fresh verifier per candidate for both candidate validation and final record verification. Do not launch a follow-up hunter wave: record the critic's accepted discoveries and reassignments as `deferred`.
-- **`standard`** — the workflow as written.
-- **`deep`** — for high-stakes or large targets. Split ledger units per subsystem and lifecycle mode, run critic waves to a clean pass, keep candidate validation and final record verification as separate fresh agents, and give `prior_covered_same_source` units an independent second pass.
-
-A **scoped run** audits a subset: named paths, one subsystem, one companion domain, or the diff between two source refs. Seed ledger units only for in-scope surfaces and record everything else as `out_of_scope` — never as `covered`. A scoped or `quick` run must present itself as partial coverage.
-
-Profiles change breadth and redundancy, never the evidence bar. Do not scale away the candidate gate, the source/local execution boundary, `needs_validation` discipline, schema validation, or independent verification of `confirmed` records.
-
-#### Cost budget
-
-The ledger makes spend countable: one unit is roughly one hunter assignment, and one surviving candidate is one or two verifier assignments depending on profile. When the user sets a budget — or the parent proposes one for a large target — record `budget` in `run-metadata.json` as a maximum number of agent invocations across all phases.
-
-Apply the strict budget gate before launching any reconnaissance agent. Reserve the four baseline reconnaissance calls, one final post-wave critic for `quick` or one post-wave plus one distinct final-clean critic for `standard`/`deep`, and at least one verifier call. Add focused reconnaissance only after repeating this gate for each extra call. If the requested budget cannot fund that minimum, launch no agent: ask for a larger budget, narrower scope, or different profile. If the request remains unchanged, set `run_status: "incomplete"` with `incomplete_reason: "budget_cannot_fund_reconnaissance_and_reserves"` and report that no audit pass ran.
-
-Spend it in this order:
-
-1. Count reconnaissance, every post-wave critic, and the separate final-clean critic as agent invocations.
-2. **Reserve critics and validation before hunting.** For `quick`, reserve its one post-wave final critic. Before every `standard` or `deep` hunter wave, reserve one immediate post-wave critic plus one distinct final-clean critic. Also reserve verifier cost from the profile (about 1 or 2 agents per expected candidate; when in doubt reserve 30% of the balance after critic reservation). Never assign hunters into either reserve.
-3. Assign hunters to units in priority order until the hunting allowance is spent. Spend the reserved post-wave critic immediately after that wave; keep the final-clean and validation reserves intact.
-4. Before a later wave, reserve its new post-wave critic again. If the remaining budget cannot cover the required critic calls and validation reserve, launch no hunters from that wave, mark its planned units `deferred` with reason `budget_cannot_reserve_critics_and_validation`, and use the retained final-clean critic to record the resulting gap.
-
-Before wave 1, update the pre-recon estimate with seeded units, implied hunter count, mandatory critic calls, validation reserve, and whether the remaining budget covers the plan. If it clearly cannot, say so and propose either a tighter scope or a coarser profile instead of silently thinning evidence. If later facts consume the required final-critic reserve, launch no hunters, mark all planned work deferred, set the run incomplete with reason `critic_budget_exhausted`, and make no complete-coverage claim.
-
-A strict total-agent budget can still be exceeded by an unexpectedly large candidate set or by a material Phase 5 replacement that needs another independent verifier. If the remaining budget cannot validate every candidate, stop hunting, validate candidates in fingerprint order while the budget permits, and set `run_status: "incomplete"` plus `incomplete_reason: "validation_budget_exhausted"`. Keep each unvalidated fingerprint linked to a `candidate` ledger unit with that unresolved reason. Do not put an unvalidated candidate in `findings.json`, relabel it `needs_validation`, or report the run as complete. Phase 6 may produce a partial report only if its first section states that candidate validation is incomplete and lists the affected fingerprints and units. Never exceed a user-set strict budget silently.
+Honor a user-set time, resource or delegation budget. Do not impose a minimum agent
+count, mandatory invocation reserves or extra approval solely because one reviewer
+is doing the work. Reserve effort for candidate validation and reporting. If the
+agreed budget leaves actual coverage or validation unfinished, preserve that work
+in the ledger and report the exact incomplete reason. Do not exceed the budget or
+claim complete coverage for deferred units.
 
 ## Core principles
 
@@ -141,11 +113,11 @@ For every candidate, name the lower-trust principal, accepted input or action, i
 
 ### Use bounded local evidence
 
-Static analysis establishes the source path. Sandboxed local tests resolve behavior when all execution controls are available: a minimal function harness, existing unit test, small parser fixture, dummy-tenant integration test, locally rendered configuration, or bounded isolated-loopback client. Stop at a wrong return value, unauthorized dummy record, sanitizer finding, policy difference, or other minimum effect. Do not extend the local check beyond the minimum boundary result or produce persistence, post-fault, or concealment material.
+Static analysis establishes the source path. Operator-authorized checks resolve behavior in the actual execution environment: a minimal function harness, existing unit test, small parser fixture, dummy-tenant integration test, locally rendered configuration, or bounded isolated-loopback client. Stop at a wrong return value, unauthorized dummy record, sanitizer finding, policy difference, or other minimum effect. Keep validation within the authorized task and avoid unnecessary impact expansion.
 
 ### Respect source visibility
 
-Deployment controls, proxy behavior, provider settings, browser headers, identity policy, broker ACLs, packaging, and topology are real controls. If they are required and absent from the repository, do not assume either presence or absence. Use `needs_validation` with the exact missing fact and a safe owner-observed or local plan.
+Deployment controls, proxy behavior, provider settings, browser headers, identity policy, broker ACLs, packaging, and topology are real controls. If they are required and absent from the repository, do not assume either presence or absence. Use `needs_validation` with the exact missing fact and an operator-authorized observation or validation plan.
 
 ### Separate priority from certainty
 
@@ -163,30 +135,39 @@ The high/medium discriminator: does the demonstrated result fully defeat an expl
 
 ### Recommend the smallest effective source fix
 
-For each confirmed finding, identify the invariant the code must enforce and the narrowest source change that enforces it at the last trusted decision point. Prefer specific repository-relative changes and regression tests over generic hardening advice. The audit describes fixes; it does not modify target source.
+For each confirmed finding, identify the invariant the code must enforce and the narrowest source change that enforces it at the last trusted decision point. Prefer specific repository-relative changes and regression tests over generic hardening advice. Implement fixes when the task authorizes changes; preserve unrelated work, retain the original evidence, and validate the changed source.
 
 ## Full audit workflow
 
-In full audit mode, follow all six phases in order:
+1. **Reconnaissance** — map architecture, trust boundaries, inputs, execution paths,
+   prior evidence and deterministic coverage with RECONNAISSANCE.md. Perform the
+   reconnaissance passes yourself or delegate them when authorized.
+2. **Coverage-led hunting** — review assigned ledger units using HUNTING.md,
+   ATTACK-CLASSES.md and relevant domain companions. Review coverage gaps after
+   each wave; a separate agent is optional.
+3. **Candidate validation** — consolidate fingerprints, try to disprove every
+   candidate and reproduce decisive observations under the operator-managed
+   execution policy. Follow VALIDATION-AND-REPORTING.md.
+4. **Structured output** — write confirmed, needs_validation and rejected records;
+   run validate-findings.cjs and validate-coverage-ledger.cjs when producing those
+   formats. Node.js is required only for these bundled validators.
+5. **Final record review** — recheck current-source claims and reconcile prose,
+   records and evidence. Use independent review if available and authorized;
+   otherwise record a single-reviewer consistency/disconfirmation pass.
+6. **Report** — use the requested channel and format. For structured reports, derive
+   REPORT.md, FINDINGS-DETAIL.md and NEEDS-VALIDATION.md from validated records.
+   State scope, execution conditions, review mode and limits.
 
-1. **Reconnaissance** — map the source, trust boundaries, local build paths, companion selections, prior evidence, and initial deterministic coverage ledger with [RECONNAISSANCE.md](RECONNAISSANCE.md).
-2. **Coverage-led hunting waves** — assign isolated hunters from the ledger and collect structured candidate results with [HUNTING.md](HUNTING.md), [ATTACK-CLASSES.md](ATTACK-CLASSES.md), and the selected domain companions.
-3. **Candidate validation** — consolidate fingerprints and give every candidate to a fresh source verifier as defined in [VALIDATION-AND-REPORTING.md](VALIDATION-AND-REPORTING.md).
-4. **Structured output** — write all final `confirmed`, `needs_validation`, and `rejected` records to `findings.json`; validate it with `report-schema.json` and `validate-findings.cjs`, and validate the coverage claim with `validate-coverage-ledger.cjs`.
-5. **Independent record verification** — use fresh agents to verify final source claims and reconcile corrections or state changes.
-6. **Target-neutral report** — derive `REPORT.md`, `FINDINGS-DETAIL.md`, and `NEEDS-VALIDATION.md` from the final records, with no live-probe instructions.
-
-Do not end the run before one of exactly two terminal states: (a) all Phase 6 artifacts are written and both validators pass, or (b) `run_status: "incomplete"` is recorded with its exact reason and the gap is disclosed in the report. Never stop mid-phase.
+Finish with complete records and passing applicable validators, or an explicitly
+incomplete report identifying the actual coverage/validation gap. A report must
+never describe missing evidence as a confirmed vulnerability.
 
 ## Anti-patterns
 
-1. Checklist deviations presented as vulnerabilities.
-2. Defense-in-depth advice with no reachable boundary violation.
-3. Live or shared-environment testing where bounded local evidence is insufficient.
-4. Guessing provider, proxy, browser, identity, or deployment behavior not present in source.
-5. Treating intended same-principal authority or self-impact as a cross-boundary result.
-6. Reporting a parser or runtime effect stronger than the observed effect.
-7. Emitting prose-only hunter results that cannot be deduplicated or verified.
-8. Re-reporting carried same-source prior confirmed records or using them as exemplars that anchor the hunt.
-9. Assigning severity to `needs_validation` records.
-10. Writing the report before independent verification or letting prose and JSON disagree.
+- Treating a checklist deviation or missing sandbox as a confirmed vulnerability.
+- Inferring reachability, provider configuration or hardware enforcement from labels.
+- Claiming a runtime effect or impact stronger than the observed result.
+- Reusing stale evidence after source or conditions change.
+- Hiding unresolved candidates, incomplete coverage or actual execution conditions.
+- Claiming independent review when all passes used the same reviewer.
+- Recording secrets or exceeding the operator-authorized task scope.
