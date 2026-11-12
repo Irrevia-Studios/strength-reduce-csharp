@@ -2,12 +2,14 @@
 // C# rewrite of strength_reduce 0.2.4; see COPYRIGHT and docs/PORTING.md.
 namespace StrengthReduce
 {
-    public readonly struct StrengthReducedU64
+    /// <summary>Caches a nonzero unsigned divisor for repeated division and remainder.</summary>
+    public readonly struct StrengthReducedU64 : System.IEquatable<StrengthReducedU64>
     {
         private readonly UInt128 _multiplier;
         private readonly ulong _divisor;
         private readonly int _shift;
 
+        /// <summary>Creates a reciprocal divisor; zero is rejected explicitly.</summary>
         public StrengthReducedU64(ulong divisor)
         {
             WideMath.RequireNonzero(divisor);
@@ -17,14 +19,17 @@ namespace StrengthReduce
             _multiplier = powerOfTwo ? UInt128.Zero : WideMath.Add128(WideMath.DivideMax128By64(divisor), UInt128.One);
         }
 
+        /// <summary>Reports whether the divisor has been initialized.</summary>
         public bool IsValid => _divisor != 0;
 
+        /// <summary>Returns the original divisor; an uninitialized value is rejected.</summary>
         public ulong Get()
         {
             WideMath.RequireInitialized(_divisor);
             return _divisor;
         }
 
+        /// <summary>Returns the truncated unsigned quotient after validating initialization.</summary>
         public ulong Divide(ulong numerator)
         {
             WideMath.RequireInitialized(_divisor);
@@ -34,6 +39,7 @@ namespace StrengthReduce
             return WideMath.Add128(high, new UInt128(low)).High;
         }
 
+        /// <summary>Returns the unsigned remainder after validating initialization.</summary>
         public ulong Remainder(ulong numerator)
         {
             WideMath.RequireInitialized(_divisor);
@@ -41,15 +47,30 @@ namespace StrengthReduce
             return WideMath.Remainder64(numerator, Divide(numerator), _divisor);
         }
 
+        /// <summary>Returns the quotient and remainder after validating initialization.</summary>
         public (ulong Quotient, ulong Remainder) DivRem(ulong numerator)
         {
             ulong quotient = Divide(numerator);
             return (quotient, WideMath.Remainder64(numerator, quotient, _divisor));
         }
 
+        /// <summary>Returns the quotient and remainder after validating initialization.</summary>
         public static (ulong Quotient, ulong Remainder) DivRem(ulong numerator, StrengthReducedU64 divisor)
             => divisor.DivRem(numerator);
+        /// <summary>Returns the truncated unsigned quotient after validating initialization.</summary>
         public static ulong operator /(ulong numerator, StrengthReducedU64 divisor) => divisor.Divide(numerator);
+        /// <summary>Returns the unsigned remainder after validating initialization.</summary>
         public static ulong operator %(ulong numerator, StrengthReducedU64 divisor) => divisor.Remainder(numerator);
+        /// <summary>Reports whether two values represent the same divisor, including default values.</summary>
+        public bool Equals(StrengthReducedU64 other) => _divisor.Equals(other._divisor);
+        /// <summary>Reports whether the object represents the same divisor value.</summary>
+        public override bool Equals(object? obj) => obj is StrengthReducedU64 other && Equals(other);
+        /// <summary>Returns a hash of the represented divisor value.</summary>
+        public override int GetHashCode() => _divisor.GetHashCode();
+        /// <summary>Compares represented divisor values, including default values.</summary>
+        public static bool operator ==(StrengthReducedU64 left, StrengthReducedU64 right) => left.Equals(right);
+        /// <summary>Compares represented divisor values for inequality.</summary>
+        public static bool operator !=(StrengthReducedU64 left, StrengthReducedU64 right) => !left.Equals(right);
+
     }
 }

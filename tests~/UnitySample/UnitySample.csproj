@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>UnitySampleChecks</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RuntimeAssemblyPath)' == ''">
+    <ProjectReference Include="../../StrengthReduce.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RuntimeAssemblyPath)' != ''">
+    <Reference Include="StrengthReduce">
+      <HintPath>$(RuntimeAssemblyPath)</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../Samples~/UnityDivision/DivisionExample.cs" Link="DivisionExample.cs" />
+  </ItemGroup>
+</Project>

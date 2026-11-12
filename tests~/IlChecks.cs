@@ -3,10 +3,40 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
+using System.IO;
+using System.Text;
 using StrengthReduce;
 
 internal static class IlChecks
 {
+    internal static void Dump(string path)
+    {
+        Dictionary<int, OpCode> opcodes = Opcodes();
+        var text = new StringBuilder();
+        foreach (Type type in typeof(StrengthReducedU64).Assembly.GetTypes())
+        {
+            if (type.Namespace != "StrengthReduce") { continue; }
+            foreach (MethodBase method in Methods(type))
+            {
+                text.AppendLine(type.FullName + "." + method);
+                byte[]? bytes = method.GetMethodBody()?.GetILAsByteArray();
+                if (bytes != null) { text.AppendLine(Convert.ToHexString(bytes)); }
+                foreach ((OpCode opcode, int token) in Instructions(method, opcodes))
+                {
+                    text.Append("  ").Append(opcode.Name);
+                    if (opcode.OperandType == OperandType.InlineMethod)
+                    {
+                        text.Append(' ').Append(method.Module.ResolveMethod(token));
+                    }
+
+                    text.AppendLine();
+                }
+            }
+        }
+
+        File.WriteAllText(path, text.ToString());
+    }
+
     internal static void Run(Action<bool, string> check)
     {
         Assembly assembly = typeof(StrengthReducedU64).Assembly;
@@ -41,7 +71,10 @@ internal static class IlChecks
                         && !name.StartsWith("stind", StringComparison.Ordinal), "runtime IL avoids unsafe memory and indexing: " + type.Name + "." + method.Name + " " + name);
                 }
 
-                if (type.Name.StartsWith("StrengthReduced", StringComparison.Ordinal) && method.IsPublic && method.Name != "get_IsValid")
+                bool consuming = method.IsConstructor || method.Name == "Get" || method.Name == "Divide"
+                    || method.Name == "Remainder" || method.Name == "DivRem"
+                    || method.Name == "op_Division" || method.Name == "op_Modulus";
+                if (type.Name.StartsWith("StrengthReduced", StringComparison.Ordinal) && method.IsPublic && consuming)
                 {
                     string expected = method.IsConstructor ? "RequireNonzero" : "RequireInitialized";
                     check(Reaches(method, expected, assembly, opcodes, new HashSet<MethodBase>()), "public API reaches explicit guard: " + type.Name + "." + method.Name);

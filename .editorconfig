@@ -15,5 +15,9 @@ dotnet_sort_system_directives_first = true
 dotnet_diagnostic.CA1512.severity = none
 dotnet_diagnostic.CA1513.severity = none
 
+[tests~/*.cs]
+# Verifier status labels form a fixed machine-readable protocol.
+dotnet_diagnostic.CA1303.severity = none
+
 [*.md]
 trim_trailing_whitespace = false

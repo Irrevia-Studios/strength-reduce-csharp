@@ -2,12 +2,14 @@
 // C# rewrite of strength_reduce 0.2.4; see COPYRIGHT and docs/PORTING.md.
 namespace StrengthReduce
 {
-    public readonly struct StrengthReducedU16
+    /// <summary>Caches a nonzero unsigned divisor for repeated division and remainder.</summary>
+    public readonly struct StrengthReducedU16 : System.IEquatable<StrengthReducedU16>
     {
         private readonly uint _multiplier;
         private readonly ushort _divisor;
         private readonly int _shift;
 
+        /// <summary>Creates a reciprocal divisor; zero is rejected explicitly.</summary>
         public StrengthReducedU16(ushort divisor)
         {
             WideMath.RequireNonzero(divisor);
@@ -17,14 +19,17 @@ namespace StrengthReduce
             _multiplier = powerOfTwo ? (uint)0 : WideMath.Narrow32(WideMath.Add64(uint.MaxValue / (ulong)divisor, 1));
         }
 
+        /// <summary>Reports whether the divisor has been initialized.</summary>
         public bool IsValid => _divisor != 0;
 
+        /// <summary>Returns the original divisor; an uninitialized value is rejected.</summary>
         public ushort Get()
         {
             WideMath.RequireInitialized(_divisor);
             return _divisor;
         }
 
+        /// <summary>Returns the truncated unsigned quotient after validating initialization.</summary>
         public ushort Divide(ushort numerator)
         {
             WideMath.RequireInitialized(_divisor);
@@ -35,6 +40,7 @@ namespace StrengthReduce
             return WideMath.Narrow16(WideMath.Add64(high, low) >> 16);
         }
 
+        /// <summary>Returns the unsigned remainder after validating initialization.</summary>
         public ushort Remainder(ushort numerator)
         {
             WideMath.RequireInitialized(_divisor);
@@ -43,15 +49,30 @@ namespace StrengthReduce
             return WideMath.Narrow16(WideMath.Remainder64(numerator, quotient, _divisor));
         }
 
+        /// <summary>Returns the quotient and remainder after validating initialization.</summary>
         public (ushort Quotient, ushort Remainder) DivRem(ushort numerator)
         {
             ushort quotient = Divide(numerator);
             return (quotient, WideMath.Narrow16(WideMath.Remainder64(numerator, quotient, _divisor)));
         }
 
+        /// <summary>Returns the quotient and remainder after validating initialization.</summary>
         public static (ushort Quotient, ushort Remainder) DivRem(ushort numerator, StrengthReducedU16 divisor)
             => divisor.DivRem(numerator);
+        /// <summary>Returns the truncated unsigned quotient after validating initialization.</summary>
         public static ushort operator /(ushort numerator, StrengthReducedU16 divisor) => divisor.Divide(numerator);
+        /// <summary>Returns the unsigned remainder after validating initialization.</summary>
         public static ushort operator %(ushort numerator, StrengthReducedU16 divisor) => divisor.Remainder(numerator);
+        /// <summary>Reports whether two values represent the same divisor, including default values.</summary>
+        public bool Equals(StrengthReducedU16 other) => _divisor.Equals(other._divisor);
+        /// <summary>Reports whether the object represents the same divisor value.</summary>
+        public override bool Equals(object? obj) => obj is StrengthReducedU16 other && Equals(other);
+        /// <summary>Returns a hash of the represented divisor value.</summary>
+        public override int GetHashCode() => _divisor.GetHashCode();
+        /// <summary>Compares represented divisor values, including default values.</summary>
+        public static bool operator ==(StrengthReducedU16 left, StrengthReducedU16 right) => left.Equals(right);
+        /// <summary>Compares represented divisor values for inequality.</summary>
+        public static bool operator !=(StrengthReducedU16 left, StrengthReducedU16 right) => !left.Equals(right);
+
     }
 }

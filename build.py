@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the offline, pinned six-configuration library matrix."""
 import argparse
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -52,7 +53,6 @@ def main():
             assembly = assemblies[0]
             assets = list((artifacts / 'obj/StrengthReduce').glob('project.assets.json'))
             require(len(assets) == 1, 'Missing offline graph for ' + label)
-            import json
             require(not json.loads(assets[0].read_text())['libraries'], 'External package entered the runtime graph')
             record['builds'].append(dict(profile=profile, configuration=configuration, checked=checked,
                                          framework=framework, assembly=os.path.relpath(assembly, ROOT),

@@ -10,6 +10,8 @@ All fixed-width unsigned numerators are accepted. Zero divisors throw
 DivideByZeroException explicitly. A zero-initialized default divisor throws
 InvalidOperationException before arithmetic on every consuming entry point.
 `IsValid` is the non-throwing initialization query.
+Equality and hashing compare the represented divisor, including default values;
+they do not consume the divisor for arithmetic.
 
 UInt128 contains two immutable 64-bit limbs and needs no platform UInt128 API.
 Its constructor takes `(high, low)`; the single-limb constructor takes `low`.

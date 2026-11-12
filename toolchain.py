@@ -11,12 +11,12 @@ from validation import require
 def executable(value):
     resolved = shutil.which(value)
     require(resolved is not None, 'Required executable is unavailable: ' + value)
-    return str(Path(resolved).resolve())
+    return str(Path(resolved).absolute())
 
 
 def environment(output, dotnet):
     env = dict(os.environ)
-    env.update(DOTNET_ROOT=str(Path(dotnet).parent), DOTNET_CLI_TELEMETRY_OPTOUT='1',
+    env.update(DOTNET_ROOT=str(Path(dotnet).resolve().parent), DOTNET_CLI_TELEMETRY_OPTOUT='1',
                DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1', DOTNET_NOLOGO='1',
                DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE='true', DOTNET_GENERATE_ASPNET_CERTIFICATE='false',
                DOTNET_ADD_GLOBAL_TOOLS_TO_PATH='false', DOTNET_CLI_USE_MSBUILD_SERVER='0',

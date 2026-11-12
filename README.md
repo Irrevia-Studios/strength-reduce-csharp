@@ -14,6 +14,28 @@ Implementation and platform validation are recorded with their corresponding
 source checkpoints. Unity and IL2CPP support require execution on those backends
 before a backend validation claim can be made.
 
+```csharp
+using StrengthReduce;
+
+var divisor = new StrengthReducedU32(7);
+uint quotient = 100U / divisor;   // 14
+uint remainder = 100U % divisor;  // 2
+(uint q, uint r) = divisor.DivRem(100U);
+```
+
+The runtime provides unsigned 8/16/32/64/128-bit and native-size divisor types.
+It uses immutable values, explicit invalid-state and arithmetic checks, and
+portable limbs for 128-bit operations. It has no external runtime package,
+unsafe code, native call, or array-indexing operation. Cache a divisor outside
+the repeated loop; measure the workload on the intended backend before making
+a performance comparison.
+
+The [Unity integration guide](docs/UNITY.md) includes installation steps and an
+importable [component and prefab sample](Samples~/UnityDivision/README.md).
+See the [API contract](docs/CONTRACT.md), [port mapping](docs/PORTING.md),
+[build commands](docs/BUILD.md), [diagnostic policy](docs/DIAGNOSTICS.md), and
+[verification records](docs/VERIFICATION.md).
+
 ## License and attribution
 
 The rewrite uses the upstream license choice: [MIT](LICENSE-MIT) OR

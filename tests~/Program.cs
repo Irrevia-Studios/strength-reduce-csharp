@@ -5,7 +5,9 @@ using System.Globalization;
 using System.IO;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 using StrengthReduce;
+using StrengthReduceChecks;
 using U128 = StrengthReduce.UInt128;
 
 internal static class Program
@@ -17,9 +19,13 @@ internal static class Program
 
     private static int Main(string[] args)
     {
-        try
-        {
             InvalidValues();
+            if (args.Length == 2 && args[0] == "--il")
+            {
+                IlChecks.Dump(args[1]);
+                IlChecks.Run(Check);
+                return 0;
+            }
             if (args.Length > 0 && args[0] == "--codegen")
             {
                 ulong input = args.Length > 1 ? ulong.Parse(args[1], CultureInfo.InvariantCulture) : ulong.MaxValue;
@@ -32,18 +38,14 @@ internal static class Program
             Exhaustive16();
             BoundaryAndRandom();
             WideArithmetic();
+            ConcurrentCopiesAndAllocations();
+            UnitySampleChecks.Run(Check);
             if (args.Length > 0) { RustVectors(args[0]); }
             IlChecks.Run(Check);
             Console.WriteLine("PASS cases=" + _cases.ToString(CultureInfo.InvariantCulture)
                 + " assertions=" + _assertions.ToString(CultureInfo.InvariantCulture)
                 + " pointer_bits=" + (UIntPtr.Size * 8).ToString(CultureInfo.InvariantCulture));
             return 0;
-        }
-        catch (Exception error)
-        {
-            Console.Error.WriteLine(error);
-            return 1;
-        }
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -141,6 +143,13 @@ internal static class Program
         Check(new U128(1).Equals((object)new U128(1)), "boxed equality");
         Check(!new U128(1).Equals(null), "null equality");
         Check(U128.MaxValue.ToString() == "0xffffffffffffffffffffffffffffffff", "invariant formatting");
+        Check(new StrengthReducedU8(7) == new StrengthReducedU8(7) && new StrengthReducedU8(7) != default, "u8 value equality");
+        Check(new StrengthReducedU16(7) == new StrengthReducedU16(7) && new StrengthReducedU16(7) != default, "u16 value equality");
+        Check(new StrengthReducedU32(7) == new StrengthReducedU32(7) && new StrengthReducedU32(7) != default, "u32 value equality");
+        Check(new StrengthReducedU64(7) == new StrengthReducedU64(7) && new StrengthReducedU64(7) != default, "u64 value equality");
+        Check(new StrengthReducedU128(new U128(7)) == new StrengthReducedU128(new U128(7)) && new StrengthReducedU128(new U128(7)) != default, "u128 value equality");
+        Check(new StrengthReducedUSize(new UIntPtr(7U)) == new StrengthReducedUSize(new UIntPtr(7U)) && new StrengthReducedUSize(new UIntPtr(7U)) != default, "native value equality");
+        Check(a.Equals(default) && b.Equals(default) && c.Equals(default) && d.Equals(default) && e.Equals(default) && f.Equals(default), "default divisor equality is a query");
     }
 
     private static void Exhaustive8()
@@ -322,6 +331,9 @@ internal static class Program
             U128 numerator = new U128(Next(), Next());
             U128 divisor = new U128(Next(), Next());
             Check128(numerator, divisor.IsZero ? U128.One : divisor);
+            Check128(numerator, new U128(Next() | 1));
+            Check128(numerator, new U128((Next() & ushort.MaxValue) + 1));
+            Check128(numerator, new U128(Next() & uint.MaxValue, Next() | 1));
         }
 
         Console.WriteLine("PASS power boundaries, maxima, and deterministic random vectors");
@@ -359,7 +371,55 @@ internal static class Program
         Check(U128.MaxValue * U128.One == U128.MaxValue, "maximum multiplication");
         Check(U128.MaxValue - U128.MaxValue == U128.Zero, "maximum subtraction");
         Check(U128.Zero + U128.MaxValue == U128.MaxValue, "maximum addition");
+        Check(U128.Add(U128.One, U128.One) == new U128(2), "named addition");
+        Check(U128.Subtract(new U128(2), U128.One) == U128.One, "named subtraction");
+        Check(U128.Multiply(new U128(3), new U128(7)) == new U128(21), "named product");
+        Check(U128.Divide(new U128(21), new U128(7)) == new U128(3), "named division");
+        Check(U128.Remainder(new U128(22), new U128(7)) == U128.One, "named remainder");
+        Check(U128.BitwiseAnd(new U128(3), U128.One) == U128.One, "named and");
+        Check(U128.BitwiseOr(new U128(2), U128.One) == new U128(3), "named or");
+        Check(U128.Xor(new U128(3), U128.One) == new U128(2), "named xor");
+        Check(U128.OnesComplement(U128.Zero) == U128.MaxValue, "named complement");
+        Check(U128.LeftShift(U128.One, 64) == new U128(1, 0), "named left shift");
+        Check(U128.RightShift(new U128(1, 0), 64) == U128.One, "named right shift");
         Console.WriteLine("PASS portable carry, borrow, product, shift, and overflow oracle");
+    }
+
+    private static void ConcurrentCopiesAndAllocations()
+    {
+        var divisor = new StrengthReducedU64(7);
+        var wide = new StrengthReducedU128(new U128(3));
+        var tasks = new Task[4];
+        for (int worker = 0; worker < tasks.Length; worker++)
+        {
+            tasks[worker] = Task.Run(() =>
+            {
+                StrengthReducedU64 copy = divisor;
+                for (ulong i = 0; i < 1000; i++)
+                {
+                    if (copy.Divide(i) != i / 7 || wide.Divide(new U128(i)).Low != i / 3)
+                    {
+                        throw new InvalidOperationException("Concurrent immutable copy result differs.");
+                    }
+                }
+            });
+        }
+
+        Task.WaitAll(tasks);
+        Check(divisor.Get() == 7 && wide.Get() == new U128(3), "concurrent values retain state");
+        ulong result = 0;
+        for (ulong i = 0; i < 100; i++) { result ^= divisor.Divide(i); result ^= wide.Divide(new U128(i)).Low; }
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (ulong i = 0; i < 10000; i++)
+        {
+            result ^= divisor.DivRem(i).Quotient;
+            result ^= wide.DivRem(new U128(i)).Remainder.Low;
+        }
+
+        long after = GC.GetAllocatedBytesForCurrentThread();
+        Check(before == after, "division hot loop allocates no managed bytes");
+        GC.KeepAlive(result);
+        Console.WriteLine("PASS concurrent immutable copies and zero-allocation hot loop");
     }
 
     private static void RustVectors(string path)

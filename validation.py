@@ -16,7 +16,7 @@ def sha256(path):
 def source_hashes(root):
     root = Path(root)
     files = set(root.glob('*.py')) | set(root.glob('*.csproj'))
-    for directory in ('Runtime', 'tests~'):
+    for directory in ('Runtime', 'tests~', 'Samples~'):
         files.update(path for path in (root / directory).rglob('*')
                      if path.is_file() and path.suffix in ('.cs', '.rs', '.csproj', '.py', '.asmdef')
                      and not {'bin', 'obj', '__pycache__'}.intersection(path.relative_to(root).parts))

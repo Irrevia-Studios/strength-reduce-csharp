@@ -12,4 +12,8 @@
       <HintPath>$(RuntimeAssemblyPath)</HintPath>
     </Reference>
   </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="UnitySample/**/*.cs" />
+    <ProjectReference Include="UnitySample/UnitySample.csproj" />
+  </ItemGroup>
 </Project>
