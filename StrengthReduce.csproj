@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.1;net10.0</TargetFrameworks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RootNamespace>StrengthReduce</RootNamespace>
+    <AssemblyName>StrengthReduce</AssemblyName>
+    <Version>0.1.0</Version>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/Irrevia-Studios/strength-reduce-csharp</RepositoryUrl>
+    <Description>Independent C# rewrite of the Rust strength_reduce crate for repeated unsigned division.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Runtime/**/*.cs" />
+    <None Include="LICENSE-MIT;LICENSE-APACHE;COPYRIGHT" Pack="true" PackagePath="" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,47 @@
+{
+  "repositories": [
+    {
+      "path": "vendor/strength-reduce",
+      "repository": "https://github.com/ejmahler/strength_reduce.git",
+      "commit": "10c15455b0ed5e92446973609fa16265d58c8fff",
+      "tree": "25543df44c8cbd1e737cb17e5503f2db01fcafc1",
+      "import_commit": "df171bafa21072b6ba3abdf65952ef4e643480b9",
+      "license": "MIT OR Apache-2.0",
+      "selected_license": "MIT",
+      "local_changes": []
+    },
+    {
+      "path": "vendor/security-audit-skill",
+      "repository": "https://github.com/cloudflare/security-audit-skill.git",
+      "commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+      "upstream_tree": "8cd03bb3941496e441d6248aaae2429a35b93cc3",
+      "tree": "54655c4521da976bae44d74d44bae4acd4af6451",
+      "import_commit": "e697e836cea903831820333a3e2401ee420fdf75",
+      "maintained_commit": "012e4ccf5a5d1655dddfda60f1bd6035ec7791c4",
+      "license": "MIT",
+      "selected_license": "MIT",
+      "detail": "vendor/SECURITY_AUDIT_SKILL.json"
+    }
+  ],
+  "development_material": {
+    "repository": "https://github.com/Irrevia-Studios/irralloc.git",
+    "source_commit": "00b840d077ccea08c8a35537be7c5559d1778947",
+    "source_files": {
+      "AGENTS.md": "107ad3e5e12a25e8dbbeebbfc90830447479e9995ee0de454439e468d2002e7a",
+      "CLAUDE.md": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49",
+      "GEMINI.md": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49",
+      ".github/copilot-instructions.md": "420ef2794be0fd9d14f44e0bb7055b293a88613d926492f1ae1aeb0bf7b134cd",
+      ".gemini/config.yaml": "0d5ddc4cdd52ee859abc9b11ee2207fca06cd966055dec628778f2abd1a211dd",
+      ".gemini/styleguide.md": "974e66b059461c4f4925262b9f7c6eef60ad46d99e873af4504caf07af1817c7",
+      "docs/AGENT_CONFIGURATION.md": "beff5fcb7053c2af139eddefc1d35ee86014fdf253c4de841e660ce49fe66ef5",
+      "docs/LICENSING.md": "8b144a6527a05248a70fd68fd9b94ddfcf2816511b1db34cbe3675306adbfce3",
+      "trademarks.md": "27af653951e7c562835b92d6f84924ba2b395e08a6186cf1d5faa6b11b415170",
+      "security.md": "d98ecb362da9ceede4b1dc7197bcebd47bb921ec6a34d6804913bec71bfad7e5",
+      "skills/rust-development/SKILL.md": "07382350805b6f9bb21d1ab516ddaa37d7f60b60da26063ba6746ed15a9270ef",
+      "skills/rust-development/agents/openai.yaml": "d264912aa2928136dfd6004cf93bc5aa5302315b2af2db12254cf5929cd80cb3"
+    },
+    "selection": "General development, review, provenance, attribution, licensing, evidence, and maintenance requirements adapted to C#; allocator-specific code and root license excluded.",
+    "license": "MIT OR Apache-2.0"
+  },
+  "runtime_packages": []
+}

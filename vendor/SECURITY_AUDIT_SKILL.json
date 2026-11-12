@@ -71,5 +71,6 @@
   },
   "patch_ledger": "vendor/PATCHES.md",
   "copied_patch_commit": "fd1b332177fef6930687327a3179c69d9a09b4f7",
-  "upstream_import_commit": "e697e836cea903831820333a3e2401ee420fdf75"
+  "upstream_import_commit": "e697e836cea903831820333a3e2401ee420fdf75",
+  "maintained_commit": "012e4ccf5a5d1655dddfda60f1bd6035ec7791c4"
 }
