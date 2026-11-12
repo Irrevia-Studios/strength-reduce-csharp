@@ -10,9 +10,16 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from validation import completed_build, sha256, source_hashes
+from process_policy import build_timeout
 
 
 class EvidenceChecks(unittest.TestCase):
+    def test_timeout_input(self):
+        self.assertEqual(build_timeout({'STRENGTH_REDUCE_TIMEOUT': '1.5'}), 1.5)
+        for value in ('0', '-1', 'nan', 'inf', '-inf', 'invalid'):
+            with self.subTest(value=value), self.assertRaises(SystemExit):
+                build_timeout({'STRENGTH_REDUCE_TIMEOUT': value})
+
     def test_completion_and_source_binding(self):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory)

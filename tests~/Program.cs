@@ -19,33 +19,33 @@ internal static class Program
 
     private static int Main(string[] args)
     {
-            InvalidValues();
-            if (args.Length == 2 && args[0] == "--il")
-            {
-                IlChecks.Dump(args[1]);
-                IlChecks.Run(Check);
-                return 0;
-            }
-            if (args.Length > 0 && args[0] == "--codegen")
-            {
-                ulong input = args.Length > 1 ? ulong.Parse(args[1], CultureInfo.InvariantCulture) : ulong.MaxValue;
-                Console.WriteLine(Probe64(input, new StrengthReducedU64(7)));
-                Console.WriteLine(ProbeShift(new U128(1, input), 65));
-                return 0;
-            }
-
-            Exhaustive8();
-            Exhaustive16();
-            BoundaryAndRandom();
-            WideArithmetic();
-            ConcurrentCopiesAndAllocations();
-            UnitySampleChecks.Run(Check);
-            if (args.Length > 0) { RustVectors(args[0]); }
+        InvalidValues();
+        if (args.Length == 2 && args[0] == "--il")
+        {
+            IlChecks.Dump(args[1]);
             IlChecks.Run(Check);
-            Console.WriteLine("PASS cases=" + _cases.ToString(CultureInfo.InvariantCulture)
-                + " assertions=" + _assertions.ToString(CultureInfo.InvariantCulture)
-                + " pointer_bits=" + (UIntPtr.Size * 8).ToString(CultureInfo.InvariantCulture));
             return 0;
+        }
+        if (args.Length > 0 && args[0] == "--codegen")
+        {
+            ulong input = args.Length > 1 ? ulong.Parse(args[1], CultureInfo.InvariantCulture) : ulong.MaxValue;
+            Console.WriteLine(Probe64(input, new StrengthReducedU64(7)));
+            Console.WriteLine(ProbeShift(new U128(1, input), 65));
+            return 0;
+        }
+
+        Exhaustive8();
+        Exhaustive16();
+        BoundaryAndRandom();
+        WideArithmetic();
+        ConcurrentCopiesAndAllocations();
+        UnitySampleChecks.Run(Check);
+        if (args.Length > 0) { RustVectors(args[0]); }
+        IlChecks.Run(Check);
+        Console.WriteLine("PASS cases=" + _cases.ToString(CultureInfo.InvariantCulture)
+            + " assertions=" + _assertions.ToString(CultureInfo.InvariantCulture)
+            + " pointer_bits=" + (UIntPtr.Size * 8).ToString(CultureInfo.InvariantCulture));
+        return 0;
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]

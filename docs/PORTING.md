@@ -4,6 +4,10 @@ The source baseline is strength_reduce 0.2.4 at
 `10c15455b0ed5e92446973609fa16265d58c8fff`. The entire unmodified upstream tree
 and history are retained under vendor/strength-reduce.
 
+Upstream long_multiplication.rs credits the num-biguint long-multiplication
+routines. That attribution remains in the preserved source. The C# implementation
+uses fixed fields and widened partial products for the corresponding operation.
+
 | Rust source or type | C# counterpart |
 | --- | --- |
 | StrengthReducedU8 | StrengthReducedU8 |

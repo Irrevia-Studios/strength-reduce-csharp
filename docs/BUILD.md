@@ -26,3 +26,15 @@ Generated outputs belong under the ignored builds/ directory. A verification
 record is complete only after all required terminal checks and source hashes
 are recorded. Platform availability and executed configurations are reported
 in [VERIFICATION.md](VERIFICATION.md).
+
+`DOTNET`, `RUSTC`, and `NODE` select already installed executables. The corresponding
+`--dotnet`, `--rustc`, and `--node` options override them. The reference checks
+require Rust 1.100.0 and matching Rustfmt; the review-tool checks require Node.js.
+No script installs tools or changes shared compiler configuration.
+
+The verifier runs owned C# formatting in folder mode, owned Rust formatting,
+both ordinary and optimized-Python evidence rejection tests, six compiled/runtime
+profiles, two Rust overflow modes, IL inspection, JIT and Rust code generation,
+review-tool validator tests, source import inventory, and provenance checks.
+The Unity sample is compiled and exercised against a minimal desktop API model;
+that check does not execute the Unity engine.
