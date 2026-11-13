@@ -1,0 +1,9 @@
+  Determining projects to restore...
+  Restored /workspace/strength-reduce-csharp/StrengthReduce.csproj (in 62 ms).
+  StrengthReduce -> /workspace/strength-reduce-csharp/builds/matrix/debug-net10.0/library/bin/StrengthReduce/debug_net10.0/StrengthReduce.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.95

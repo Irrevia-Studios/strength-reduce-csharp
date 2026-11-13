@@ -1,0 +1,7 @@
+{
+  "name": "NETStandard.Library.Ref",
+  "version": "2.1.0",
+  "url": "https://api.nuget.org/v3-flatcontainer/netstandard.library.ref/2.1.0/netstandard.library.ref.2.1.0.nupkg",
+  "sha512": "26bd0eaa7aa4689246115ab7c3da0d42b204b5e0ffe1004d83760e87572f463c9dcf0a29d3bfb96968cefd27c462ee82c019fe75204a5e3f27884bd3372d9bac",
+  "verification": "Official NuGet download matched the prior recorded archive hash"
+}

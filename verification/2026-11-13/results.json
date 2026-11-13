@@ -1,0 +1,522 @@
+{
+  "complete": false,
+  "timestamp_utc": "2026-11-13T03:42:28.889460+00:00",
+  "source_sha256": {
+    ".editorconfig": "43b4dba9997d0de2b838465006c62a7515cc15dbf1d29e5ca0538c2ba9b390b1",
+    "Directory.Build.props": "442a4f000b1111eb42bd93a115633bc7f9598063beda8627e0add85ef38757da",
+    "NuGet.Config": "42d065d65681dcb807bd193982f7b1eb95c9e594f35de3c768b987fc2c9fbb11",
+    "Runtime/StrengthReduce.asmdef": "6902f3936142a6ae7daca05ebf4ed341ddbbf1ea0872f8c2854115cf8fbb7061",
+    "Runtime/StrengthReducedU128.cs": "b23eb7997bbf70264fff3611a47ca491607cb98304f3bd901f9b3c849d7ef1ae",
+    "Runtime/StrengthReducedU16.cs": "da3e0f5f18ef42a1f42a0253b7a07e55bfb0138c7f30238a6e0e801f93052664",
+    "Runtime/StrengthReducedU32.cs": "351ff94d5a39024a94d3eacf948f417ddae40aa6d14b2dd6d5cfa706e5ff0d55",
+    "Runtime/StrengthReducedU64.cs": "d4bb17f4bcc45021118f17a949ab3d4222ef8415c23cb2ce1364648dde9a8cdc",
+    "Runtime/StrengthReducedU8.cs": "0f5d63690a87afb66925c26e00c59b87a6d6aa3417c5cb9490c368546b228cd6",
+    "Runtime/StrengthReducedUSize.cs": "de43702062ae4072f36a2af27d7e89ef4015d26355d604bb21e5deb40f87e37c",
+    "Runtime/UInt128.cs": "ae3de1dcbf00dda92b3f8d7a021cb0086c6adb39ff312796324208aa23228dd5",
+    "Runtime/WideMath.cs": "e6178dd4dbc558f7dce52b68bc47a837dac1b02883b2aea2c04e62c96e12c32e",
+    "Samples~/UnityDivision/DivisionExample.cs": "d544f5651aec66c32355141744c9d5a7db0de527503fc6efeb2c8a790a127fa5",
+    "Samples~/UnityDivision/StrengthReduce.Examples.asmdef": "1a3dc93a9785783a51b3b30b4d8ac0e51a96f31568c0b2fa2393a5ca01883069",
+    "StrengthReduce.csproj": "082f088c876eb1bbb3134fd5a2cd8af90ce0210a68bd12517ac6f4b8f15a2ad6",
+    "build.py": "601dbb949a926146d230f312989b27f7b4ed6d18afa3f7a270c893af20b0bb0d",
+    "dependency_policy.py": "0251ec80f63971edc6a5548822ffa89883effe9f380b1f89ae4f84213e5c3298",
+    "global.json": "1611fd8a78391a91ae11893b73f5eb4ab1ba64787a6d492d025a2ca5767de380",
+    "package.json": "7cf56a93bbcb18f09db461dff27bce3b81202db659196ff3b679e799e90b5ef1",
+    "packaging.py": "ac2d3d379f634bb5b296797063f1064a0c63793055e31c1c076eb741941a52ab",
+    "process_policy.py": "458b5276135447fde2c2f76b431a097797e0f2708750308665238dd52428a094",
+    "tests~/ArithmeticChecks.csproj": "fd2b3d8650ae7d467f990ca13cb896fdecdcad55902261b152f3b19aa487474f",
+    "tests~/IlChecks.cs": "0d9cb37a224493e0e3f5c00936e2948c0986d94e43c289864949b2af6509c75e",
+    "tests~/Program.cs": "7985ff4740647a43ea508a4fb77bb58da28b17237575f4307e32f76a6a013cbf",
+    "tests~/UnitySample/UnitySample.csproj": "e724a579ce1d83fe2451f0aee9098348bde3c1a06cafed0f1b975502c38a55f6",
+    "tests~/UnitySample/UnitySampleChecks.cs": "f6f92ba0200afe7d3c6ba4334097543bed7463121716ad3ca629016c921eb4af",
+    "tests~/UnitySample/UnityStubs.cs": "3ef1c97c013118444b4642268adcd92ae808de290a9f924abb610d822d9e6a2c",
+    "tests~/evidence_check.py": "93da9b5df43a8e59f2eac083b06d7ca64a9daf0db839a062fd0fb401a5c0343c",
+    "tests~/rust_codegen.rs": "fa29bd23bb36720ec59fee2f77339e80aca19b38f2015ac9cedd014ba18180ba",
+    "tests~/rust_oracle.rs": "f766add7ee6a8f5d65fe77da38294ad7ea0f417ae2a04c52d8af16b25bacefa3",
+    "toolchain.py": "4639e168c960f2578a06fa44dcfa020541b3e978876173c5e5257a763bf9d428",
+    "validation.py": "8a78d781dfaa06641bb2c745c0800a5fb48aff660f77d64fa35ec0313bc24e9b",
+    "verify.py": "3f35a187f0a5ff365bbc2a98343249be0a21f82888f61b850c76e18d423563c5"
+  },
+  "source_commit": "84147d58633e2194f6d86fd0a424c6468ebaeddc",
+  "architecture": "x86_64",
+  "os": "Linux",
+  "checks": [
+    {
+      "label": "csharp-format",
+      "command": [
+        "/workspace/strength-reduce-tools/dotnet/dotnet",
+        "format",
+        "whitespace",
+        "/workspace/strength-reduce-csharp",
+        "--folder",
+        "--include",
+        "/workspace/strength-reduce-csharp/Runtime/StrengthReducedU128.cs",
+        "/workspace/strength-reduce-csharp/Runtime/StrengthReducedU16.cs",
+        "/workspace/strength-reduce-csharp/Runtime/StrengthReducedU32.cs",
+        "/workspace/strength-reduce-csharp/Runtime/StrengthReducedU64.cs",
+        "/workspace/strength-reduce-csharp/Runtime/StrengthReducedU8.cs",
+        "/workspace/strength-reduce-csharp/Runtime/StrengthReducedUSize.cs",
+        "/workspace/strength-reduce-csharp/Runtime/UInt128.cs",
+        "/workspace/strength-reduce-csharp/Runtime/WideMath.cs",
+        "/workspace/strength-reduce-csharp/Samples~/UnityDivision/DivisionExample.cs",
+        "/workspace/strength-reduce-csharp/tests~/IlChecks.cs",
+        "/workspace/strength-reduce-csharp/tests~/Program.cs",
+        "/workspace/strength-reduce-csharp/tests~/UnitySample/UnitySampleChecks.cs",
+        "/workspace/strength-reduce-csharp/tests~/UnitySample/UnityStubs.cs",
+        "--verify-no-changes",
+        "--verbosity",
+        "quiet"
+      ],
+      "returncode": 0,
+      "log": "csharp-format.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seconds": 1.53,
+      "settings": {}
+    },
+    {
+      "label": "rust-format",
+      "command": [
+        "/workspace/toolchains/rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustfmt",
+        "--edition",
+        "2024",
+        "--check",
+        "/workspace/strength-reduce-csharp/tests~/rust_oracle.rs",
+        "/workspace/strength-reduce-csharp/tests~/rust_codegen.rs"
+      ],
+      "returncode": 0,
+      "log": "rust-format.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seconds": 0.031,
+      "settings": {}
+    },
+    {
+      "label": "evidence-rejection",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "/workspace/strength-reduce-csharp/tests~/evidence_check.py"
+      ],
+      "returncode": 0,
+      "log": "evidence-rejection.log",
+      "log_sha256": "53b77ed73b881186e0f76e3a51bce55b2d9b1423f4fc18759eb12e7a5b519b65",
+      "seconds": 0.09,
+      "settings": {}
+    },
+    {
+      "label": "evidence-rejection-optimized",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-O",
+        "/workspace/strength-reduce-csharp/tests~/evidence_check.py"
+      ],
+      "returncode": 0,
+      "log": "evidence-rejection-optimized.log",
+      "log_sha256": "82e6aa80926086b192e1c363d80225ddd8ee1f1e21f5575a3d491df9fd1b6bfd",
+      "seconds": 0.286,
+      "settings": {}
+    },
+    {
+      "label": "rust-version",
+      "command": [
+        "/workspace/toolchains/rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc",
+        "--version"
+      ],
+      "returncode": 0,
+      "log": "rust-version.log",
+      "log_sha256": "56625f11cb9e645f8e638a6bcdf0565a20a8724585b537b8548886789b9f77be",
+      "seconds": 0.027,
+      "settings": {}
+    },
+    {
+      "label": "rust-reference-yes",
+      "command": [
+        "/workspace/toolchains/rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2015",
+        "--crate-name",
+        "strength_reduce",
+        "--crate-type=rlib",
+        "--forbid",
+        "unsafe_code",
+        "-A",
+        "deprecated",
+        "-A",
+        "dead_code",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "overflow-checks=yes",
+        "/workspace/strength-reduce-csharp/vendor/strength-reduce/src/lib.rs",
+        "-o",
+        "/workspace/strength-reduce-csharp/builds/verification/rust-overflow-yes/libstrength_reduce.rlib"
+      ],
+      "returncode": 0,
+      "log": "rust-reference-yes.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seconds": 0.405,
+      "settings": {}
+    },
+    {
+      "label": "rust-oracle-build-yes",
+      "command": [
+        "/workspace/toolchains/rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "-D",
+        "warnings",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "overflow-checks=yes",
+        "--extern",
+        "strength_reduce=/workspace/strength-reduce-csharp/builds/verification/rust-overflow-yes/libstrength_reduce.rlib",
+        "/workspace/strength-reduce-csharp/tests~/rust_oracle.rs",
+        "-o",
+        "/workspace/strength-reduce-csharp/builds/verification/rust-overflow-yes/oracle"
+      ],
+      "returncode": 0,
+      "log": "rust-oracle-build-yes.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seconds": 0.448,
+      "settings": {}
+    },
+    {
+      "label": "rust-oracle-run-yes",
+      "command": [
+        "/workspace/strength-reduce-csharp/builds/verification/rust-overflow-yes/oracle",
+        "/workspace/strength-reduce-csharp/builds/verification/rust-overflow-yes/vectors.bin"
+      ],
+      "returncode": 0,
+      "log": "rust-oracle-run-yes.log",
+      "log_sha256": "58699a02dd8a48851ac7569d1b6e129267cb1404f9eee2dc71ba25ebb407f834",
+      "seconds": 0.061,
+      "settings": {}
+    },
+    {
+      "label": "rust-codegen-yes",
+      "command": [
+        "/workspace/toolchains/rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--crate-name",
+        "rust_codegen",
+        "--crate-type=lib",
+        "-D",
+        "warnings",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "overflow-checks=yes",
+        "--emit=asm,llvm-ir",
+        "--out-dir",
+        "/workspace/strength-reduce-csharp/builds/verification/rust-overflow-yes",
+        "--extern",
+        "strength_reduce=/workspace/strength-reduce-csharp/builds/verification/rust-overflow-yes/libstrength_reduce.rlib",
+        "/workspace/strength-reduce-csharp/tests~/rust_codegen.rs"
+      ],
+      "returncode": 0,
+      "log": "rust-codegen-yes.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seconds": 0.042,
+      "settings": {}
+    },
+    {
+      "label": "rust-reference-no",
+      "command": [
+        "/workspace/toolchains/rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2015",
+        "--crate-name",
+        "strength_reduce",
+        "--crate-type=rlib",
+        "--forbid",
+        "unsafe_code",
+        "-A",
+        "deprecated",
+        "-A",
+        "dead_code",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "overflow-checks=no",
+        "/workspace/strength-reduce-csharp/vendor/strength-reduce/src/lib.rs",
+        "-o",
+        "/workspace/strength-reduce-csharp/builds/verification/rust-overflow-no/libstrength_reduce.rlib"
+      ],
+      "returncode": 0,
+      "log": "rust-reference-no.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seconds": 0.188,
+      "settings": {}
+    },
+    {
+      "label": "rust-oracle-build-no",
+      "command": [
+        "/workspace/toolchains/rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "-D",
+        "warnings",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "overflow-checks=no",
+        "--extern",
+        "strength_reduce=/workspace/strength-reduce-csharp/builds/verification/rust-overflow-no/libstrength_reduce.rlib",
+        "/workspace/strength-reduce-csharp/tests~/rust_oracle.rs",
+        "-o",
+        "/workspace/strength-reduce-csharp/builds/verification/rust-overflow-no/oracle"
+      ],
+      "returncode": 0,
+      "log": "rust-oracle-build-no.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seconds": 0.347,
+      "settings": {}
+    },
+    {
+      "label": "rust-oracle-run-no",
+      "command": [
+        "/workspace/strength-reduce-csharp/builds/verification/rust-overflow-no/oracle",
+        "/workspace/strength-reduce-csharp/builds/verification/rust-overflow-no/vectors.bin"
+      ],
+      "returncode": 0,
+      "log": "rust-oracle-run-no.log",
+      "log_sha256": "58699a02dd8a48851ac7569d1b6e129267cb1404f9eee2dc71ba25ebb407f834",
+      "seconds": 0.095,
+      "settings": {}
+    },
+    {
+      "label": "rust-codegen-no",
+      "command": [
+        "/workspace/toolchains/rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--crate-name",
+        "rust_codegen",
+        "--crate-type=lib",
+        "-D",
+        "warnings",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "overflow-checks=no",
+        "--emit=asm,llvm-ir",
+        "--out-dir",
+        "/workspace/strength-reduce-csharp/builds/verification/rust-overflow-no",
+        "--extern",
+        "strength_reduce=/workspace/strength-reduce-csharp/builds/verification/rust-overflow-no/libstrength_reduce.rlib",
+        "/workspace/strength-reduce-csharp/tests~/rust_codegen.rs"
+      ],
+      "returncode": 0,
+      "log": "rust-codegen-no.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seconds": 0.037,
+      "settings": {}
+    },
+    {
+      "label": "runner-build-debug-netstandard2.1",
+      "command": [
+        "/workspace/strength-reduce-tools/dotnet/dotnet",
+        "build",
+        "/workspace/strength-reduce-csharp/tests~/ArithmeticChecks.csproj",
+        "--nologo",
+        "--disable-build-servers",
+        "-m:1",
+        "-nodeReuse:false",
+        "--no-incremental",
+        "--configuration",
+        "Debug",
+        "--artifacts-path",
+        "/workspace/strength-reduce-csharp/builds/verification/debug-netstandard2.1/runner",
+        "-p:UseSharedCompilation=false",
+        "-p:CheckForOverflowUnderflow=true",
+        "--configfile",
+        "/workspace/strength-reduce-csharp/NuGet.Config",
+        "-p:RuntimeAssemblyPath=/workspace/strength-reduce-csharp/builds/matrix/debug-netstandard2.1/library/bin/StrengthReduce/debug_netstandard2.1/StrengthReduce.dll"
+      ],
+      "returncode": 0,
+      "log": "runner-build-debug-netstandard2.1.log",
+      "log_sha256": "ed40a7b911188abfa957f68135bf95d750fb4f43b49297ed6cf5760b3eef7152",
+      "seconds": 5.524,
+      "settings": {}
+    },
+    {
+      "label": "arithmetic-debug-netstandard2.1",
+      "command": [
+        "/workspace/strength-reduce-tools/dotnet/dotnet",
+        "/workspace/strength-reduce-csharp/builds/verification/debug-netstandard2.1/runner/bin/ArithmeticChecks/debug/ArithmeticChecks.dll",
+        "/workspace/strength-reduce-csharp/builds/verification/rust-overflow-yes/vectors.bin"
+      ],
+      "returncode": 0,
+      "log": "arithmetic-debug-netstandard2.1.log",
+      "log_sha256": "8dc06b308922109ee20aa29fb56e121a5bb512a9bdee064f9d16cf12665fc5f7",
+      "seconds": 15.944,
+      "settings": {}
+    },
+    {
+      "label": "il-debug-netstandard2.1",
+      "command": [
+        "/workspace/strength-reduce-tools/dotnet/dotnet",
+        "/workspace/strength-reduce-csharp/builds/verification/debug-netstandard2.1/runner/bin/ArithmeticChecks/debug/ArithmeticChecks.dll",
+        "--il",
+        "/workspace/strength-reduce-csharp/builds/verification/debug-netstandard2.1.il.txt"
+      ],
+      "returncode": 0,
+      "log": "il-debug-netstandard2.1.log",
+      "log_sha256": "aa87492b6d5568b41929db1d1693b7ce9d6b01c7ee501b5a42946addf9634617",
+      "seconds": 0.058,
+      "settings": {}
+    },
+    {
+      "label": "runner-build-debug-net10.0",
+      "command": [
+        "/workspace/strength-reduce-tools/dotnet/dotnet",
+        "build",
+        "/workspace/strength-reduce-csharp/tests~/ArithmeticChecks.csproj",
+        "--nologo",
+        "--disable-build-servers",
+        "-m:1",
+        "-nodeReuse:false",
+        "--no-incremental",
+        "--configuration",
+        "Debug",
+        "--artifacts-path",
+        "/workspace/strength-reduce-csharp/builds/verification/debug-net10.0/runner",
+        "-p:UseSharedCompilation=false",
+        "-p:CheckForOverflowUnderflow=true",
+        "--configfile",
+        "/workspace/strength-reduce-csharp/NuGet.Config",
+        "-p:RuntimeAssemblyPath=/workspace/strength-reduce-csharp/builds/matrix/debug-net10.0/library/bin/StrengthReduce/debug_net10.0/StrengthReduce.dll"
+      ],
+      "returncode": 0,
+      "log": "runner-build-debug-net10.0.log",
+      "log_sha256": "3a5e8a49bc59d3e5170f4a746c7db56b93bf91891bb0d45e34333d470b476170",
+      "seconds": 5.585,
+      "settings": {}
+    },
+    {
+      "label": "arithmetic-debug-net10.0",
+      "command": [
+        "/workspace/strength-reduce-tools/dotnet/dotnet",
+        "/workspace/strength-reduce-csharp/builds/verification/debug-net10.0/runner/bin/ArithmeticChecks/debug/ArithmeticChecks.dll",
+        "/workspace/strength-reduce-csharp/builds/verification/rust-overflow-yes/vectors.bin"
+      ],
+      "returncode": 0,
+      "log": "arithmetic-debug-net10.0.log",
+      "log_sha256": "8dc06b308922109ee20aa29fb56e121a5bb512a9bdee064f9d16cf12665fc5f7",
+      "seconds": 17.42,
+      "settings": {}
+    },
+    {
+      "label": "il-debug-net10.0",
+      "command": [
+        "/workspace/strength-reduce-tools/dotnet/dotnet",
+        "/workspace/strength-reduce-csharp/builds/verification/debug-net10.0/runner/bin/ArithmeticChecks/debug/ArithmeticChecks.dll",
+        "--il",
+        "/workspace/strength-reduce-csharp/builds/verification/debug-net10.0.il.txt"
+      ],
+      "returncode": 0,
+      "log": "il-debug-net10.0.log",
+      "log_sha256": "aa87492b6d5568b41929db1d1693b7ce9d6b01c7ee501b5a42946addf9634617",
+      "seconds": 0.069,
+      "settings": {}
+    },
+    {
+      "label": "runner-build-release-netstandard2.1",
+      "command": [
+        "/workspace/strength-reduce-tools/dotnet/dotnet",
+        "build",
+        "/workspace/strength-reduce-csharp/tests~/ArithmeticChecks.csproj",
+        "--nologo",
+        "--disable-build-servers",
+        "-m:1",
+        "-nodeReuse:false",
+        "--no-incremental",
+        "--configuration",
+        "Release",
+        "--artifacts-path",
+        "/workspace/strength-reduce-csharp/builds/verification/release-netstandard2.1/runner",
+        "-p:UseSharedCompilation=false",
+        "-p:CheckForOverflowUnderflow=false",
+        "--configfile",
+        "/workspace/strength-reduce-csharp/NuGet.Config",
+        "-p:RuntimeAssemblyPath=/workspace/strength-reduce-csharp/builds/matrix/release-netstandard2.1/library/bin/StrengthReduce/release_netstandard2.1/StrengthReduce.dll"
+      ],
+      "returncode": 0,
+      "log": "runner-build-release-netstandard2.1.log",
+      "log_sha256": "95e2d6563d7d6879b5f043debc7c8fa2ec34f1b949d6fececf00d8b9a9111cfc",
+      "seconds": 5.987,
+      "settings": {}
+    },
+    {
+      "label": "arithmetic-release-netstandard2.1",
+      "command": [
+        "/workspace/strength-reduce-tools/dotnet/dotnet",
+        "/workspace/strength-reduce-csharp/builds/verification/release-netstandard2.1/runner/bin/ArithmeticChecks/release/ArithmeticChecks.dll",
+        "/workspace/strength-reduce-csharp/builds/verification/rust-overflow-yes/vectors.bin"
+      ],
+      "returncode": 0,
+      "log": "arithmetic-release-netstandard2.1.log",
+      "log_sha256": "e9235edd43eff32f7a9b6cb0c96e7d4120e20d98cfe6229a1d631cdd0ff7216d",
+      "seconds": 1.737,
+      "settings": {}
+    },
+    {
+      "label": "il-release-netstandard2.1",
+      "command": [
+        "/workspace/strength-reduce-tools/dotnet/dotnet",
+        "/workspace/strength-reduce-csharp/builds/verification/release-netstandard2.1/runner/bin/ArithmeticChecks/release/ArithmeticChecks.dll",
+        "--il",
+        "/workspace/strength-reduce-csharp/builds/verification/release-netstandard2.1.il.txt"
+      ],
+      "returncode": 0,
+      "log": "il-release-netstandard2.1.log",
+      "log_sha256": "aa87492b6d5568b41929db1d1693b7ce9d6b01c7ee501b5a42946addf9634617",
+      "seconds": 0.058,
+      "settings": {}
+    }
+  ],
+  "arithmetic": [
+    {
+      "profile": "debug",
+      "framework": "netstandard2.1",
+      "checked": true,
+      "assembly_sha256": "4e0fbbc962f730cea9d5ebff93f55558b8b4d160704f9c62dfb5e1e059d8c08b",
+      "cases": 1713683,
+      "assertions": 11615272,
+      "pointer_bits": 64
+    },
+    {
+      "profile": "debug",
+      "framework": "net10.0",
+      "checked": true,
+      "assembly_sha256": "1fb9822f79e57b9784defb6b84ccb433695bd2efb5a2e11f4efe8c34534a0e21",
+      "cases": 1713683,
+      "assertions": 11615272,
+      "pointer_bits": 64
+    },
+    {
+      "profile": "release",
+      "framework": "netstandard2.1",
+      "checked": false,
+      "assembly_sha256": "751d87ffad495e89d29947613f69f8bb98f81c459485061269225d48e6f1e86c",
+      "cases": 1713683,
+      "assertions": 11614717,
+      "pointer_bits": 64
+    }
+  ],
+  "review_mode": "single reviewer; sequential source, disconfirmation, and consistency passes",
+  "unvalidated": [
+    "Unity Editor/player execution",
+    "IL2CPP conversion and native player",
+    "32-bit process execution",
+    "ARM and WebGL execution",
+    "Burst compilation"
+  ],
+  "sdk": "10.0.404",
+  "build_record_sha256": "f3ddee990562bb5e587f15d0e067c2ea7cadcb5e3dc85cf3541d8ec732fd76e2",
+  "policy": {
+    "projects": 3,
+    "runtime_files": 8,
+    "subtree_count": 2,
+    "maintained_review_files": 22,
+    "authored_signatures": 11,
+    "unity_guids": 13,
+    "documentation_links": "passed",
+    "package_graph": "no external packages"
+  },
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "rust_vectors_sha256": "b5ce46182d97b1c2cd7df30667ca2041ec3d11a23209b35f8c44a1e9d2fe3e34"
+}
