@@ -25,8 +25,9 @@ uint remainder = 100U % divisor;  // 2
 
 The runtime provides unsigned 8/16/32/64/128-bit and native-size divisor types.
 It uses immutable values, explicit invalid-state and arithmetic checks, and
-portable limbs for 128-bit operations. It has no external runtime package,
-unsafe code, native call, or array-indexing operation. Cache a divisor outside
+portable limbs for 128-bit operations. The arithmetic paths use no unsafe code,
+native calls, or array indexing. The runtime has no external package dependency.
+Cache a divisor outside
 the repeated loop; measure the workload on the intended backend before making
 a performance comparison.
 

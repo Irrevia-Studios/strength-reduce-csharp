@@ -28,7 +28,7 @@ Each 32-bit-factor product is at most `(2^32 - 1)^2`, which fits in ulong.
 Add64 and Add128 explicitly reject excess carry. Quotient-product subtraction
 checks both the upper product and ordering before subtracting.
 
-Production code uses no arrays, pointers, native calls, reflection, unsafe code,
+Owned production arithmetic uses no arrays, pointers, native calls, reflection, unsafe code,
 unchecked block, or aliasing assertion. Its required guards do not depend on
 compiler overflow instrumentation. The C# compiler, IL interpreter or AOT
 converter, native compiler, framework primitives, and hardware remain trusted
@@ -36,3 +36,7 @@ execution components. The recorded IL and x86-64 JIT output describe actual
 desktop builds; Unity, IL2CPP, Burst, WebGL, ARM, and 32-bit execution require
 their own evidence. Numerical correctness tests do not establish constant-time
 execution or arbitrary compiler correctness.
+
+The IL scan covers owned methods in the StrengthReduce namespace. Compiler-
+generated metadata attributes and framework implementations are separate from
+those arithmetic paths; their internal implementation is not reviewed by that scan.
