@@ -43,3 +43,11 @@ Default source items exclude nested bin/ and obj/ directories. Every runtime
 test verifies that its loaded library copy has the exact hash of the selected
 build, so another configuration or an old local output cannot supply evidence
 for that profile.
+
+Historical project signature keys are recorded in
+[signing-keys.allowed_signers](../verification/signing-keys.allowed_signers).
+Repository-local Git signature verification can select that public-key file:
+
+```sh
+git config --local gpg.ssh.allowedSignersFile "$(git rev-parse --show-toplevel)/verification/signing-keys.allowed_signers"
+```
