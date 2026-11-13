@@ -1,0 +1,18 @@
+{
+  "source_commit": "84147d58633e2194f6d86fd0a424c6468ebaeddc",
+  "command": [
+    "/workspace/strength-reduce-tools/dotnet/dotnet",
+    "/workspace/strength-reduce-csharp/builds/verification/release-net10.0/runner/bin/ArithmeticChecks/release/ArithmeticChecks.dll",
+    "--codegen",
+    "18446744073709551615"
+  ],
+  "settings": {
+    "COMPlus_TieredCompilation": "0",
+    "COMPlus_ReadyToRun": "0",
+    "COMPlus_JitDisasm": "Program:Probe* StrengthReduce.StrengthReducedU64:Divide StrengthReduce.WideMath:ShiftRight128",
+    "COMPlus_JitStdOutFile": "/workspace/strength-reduce-csharp/builds/verification/csharp-optimized.s"
+  },
+  "returncode": 0,
+  "stdout": "2635249153387078802\n0x00000000000000000000000000000000\n",
+  "assembly_sha256": "e657fc986517fdf066cf1d4488c3249ad7d6514c283b9527b17c55ef0cca69a7"
+}

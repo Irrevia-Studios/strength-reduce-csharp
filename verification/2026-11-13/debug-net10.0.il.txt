@@ -1,0 +1,2997 @@
+StrengthReduce.StrengthReducedU128.Void .ctor(StrengthReduce.UInt128)
+000328870000060002037D0300000403288C0000060A02062D03162B0603288E0000067D04000004060B072C1A0002285C0000067D0100000402285C0000067D02000004002B280003289E000006289F0000060C02120228820000067D0100000402120228830000067D02000004002A
+  nop
+  ldarg.1
+  call Void RequireNonzero(StrengthReduce.UInt128)
+  nop
+  ldarg.0
+  ldarg.1
+  stfld
+  ldarg.1
+  call Boolean IsPowerOfTwo(StrengthReduce.UInt128)
+  stloc.0
+  ldarg.0
+  ldloc.0
+  brtrue.s
+  ldc.i4.0
+  br.s
+  ldarg.1
+  call Int32 TrailingZeros(StrengthReduce.UInt128)
+  stfld
+  ldloc.0
+  stloc.1
+  ldloc.1
+  brfalse.s
+  nop
+  ldarg.0
+  call StrengthReduce.UInt128 get_Zero()
+  stfld
+  ldarg.0
+  call StrengthReduce.UInt128 get_Zero()
+  stfld
+  nop
+  br.s
+  nop
+  ldarg.1
+  call StrengthReduce.UInt256 DivideMax256By128(StrengthReduce.UInt128)
+  call StrengthReduce.UInt256 Increment256(StrengthReduce.UInt256)
+  stloc.2
+  ldarg.0
+  ldloca.s
+  call StrengthReduce.UInt128 get_High()
+  stfld
+  ldarg.0
+  ldloca.s
+  call StrengthReduce.UInt128 get_Low()
+  stfld
+  nop
+  ret
+StrengthReduce.StrengthReducedU128.Boolean get_IsValid()
+027C03000004285B00000616FE012A
+  ldarg.0
+  ldflda
+  call Boolean get_IsZero()
+  ldc.i4.0
+  ceq
+  ret
+StrengthReduce.StrengthReducedU128.StrengthReduce.UInt128 Get()
+00027B03000004288500000600027B030000040A2B00062A
+  nop
+  ldarg.0
+  ldfld
+  call Void RequireInitialized(StrengthReduce.UInt128)
+  nop
+  ldarg.0
+  ldfld
+  stloc.0
+  br.s
+  ldloc.0
+  ret
+StrengthReduce.StrengthReducedU128.StrengthReduce.UInt128 Divide(StrengthReduce.UInt128)
+00027B03000004288500000600027C01000004285B0000060A062C100003027B0400000428920000060B2B15027B01000004027B0200000403289C0000060B2B00072A
+  nop
+  ldarg.0
+  ldfld
+  call Void RequireInitialized(StrengthReduce.UInt128)
+  nop
+  ldarg.0
+  ldflda
+  call Boolean get_IsZero()
+  stloc.0
+  ldloc.0
+  brfalse.s
+  nop
+  ldarg.1
+  ldarg.0
+  ldfld
+  call StrengthReduce.UInt128 ShiftRight128(StrengthReduce.UInt128, Int32)
+  stloc.1
+  br.s
+  ldarg.0
+  ldfld
+  ldarg.0
+  ldfld
+  ldarg.1
+  call StrengthReduce.UInt128 MultiplyUpper256(StrengthReduce.UInt128, StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.1
+  br.s
+  ldloc.1
+  ret
+StrengthReduce.StrengthReducedU128.StrengthReduce.UInt128 Remainder(StrengthReduce.UInt128)
+00027B03000004288500000600027C01000004285B0000060A062C1A0003027B03000004285D0000062899000006286B0000060B2B160302032804000006027B0300000428A20000060B2B00072A
+  nop
+  ldarg.0
+  ldfld
+  call Void RequireInitialized(StrengthReduce.UInt128)
+  nop
+  ldarg.0
+  ldflda
+  call Boolean get_IsZero()
+  stloc.0
+  ldloc.0
+  brfalse.s
+  nop
+  ldarg.1
+  ldarg.0
+  ldfld
+  call StrengthReduce.UInt128 get_One()
+  call StrengthReduce.UInt128 Subtract128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  call StrengthReduce.UInt128 op_BitwiseAnd(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.1
+  br.s
+  ldarg.1
+  ldarg.0
+  ldarg.1
+  call StrengthReduce.UInt128 Divide(StrengthReduce.UInt128)
+  ldarg.0
+  ldfld
+  call StrengthReduce.UInt128 Remainder128(StrengthReduce.UInt128, StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.1
+  br.s
+  ldloc.1
+  ret
+StrengthReduce.StrengthReducedU128.System.ValueTuple`2[StrengthReduce.UInt128,StrengthReduce.UInt128] DivRem(StrengthReduce.UInt128)
+00020328040000060A060306027B0300000428A2000006731300000A0B2B00072A
+  nop
+  ldarg.0
+  ldarg.1
+  call StrengthReduce.UInt128 Divide(StrengthReduce.UInt128)
+  stloc.0
+  ldloc.0
+  ldarg.1
+  ldloc.0
+  ldarg.0
+  ldfld
+  call StrengthReduce.UInt128 Remainder128(StrengthReduce.UInt128, StrengthReduce.UInt128, StrengthReduce.UInt128)
+  newobj Void .ctor(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.1
+  br.s
+  ldloc.1
+  ret
+StrengthReduce.StrengthReducedU128.System.ValueTuple`2[StrengthReduce.UInt128,StrengthReduce.UInt128] DivRem(StrengthReduce.UInt128, StrengthReduce.StrengthReducedU128)
+0F010228060000062A
+  ldarga.s
+  ldarg.0
+  call System.ValueTuple`2[StrengthReduce.UInt128,StrengthReduce.UInt128] DivRem(StrengthReduce.UInt128)
+  ret
+StrengthReduce.StrengthReducedU128.StrengthReduce.UInt128 op_Division(StrengthReduce.UInt128, StrengthReduce.StrengthReducedU128)
+0F010228040000062A
+  ldarga.s
+  ldarg.0
+  call StrengthReduce.UInt128 Divide(StrengthReduce.UInt128)
+  ret
+StrengthReduce.StrengthReducedU128.StrengthReduce.UInt128 op_Modulus(StrengthReduce.UInt128, StrengthReduce.StrengthReducedU128)
+0F010228050000062A
+  ldarga.s
+  ldarg.0
+  call StrengthReduce.UInt128 Remainder(StrengthReduce.UInt128)
+  ret
+StrengthReduce.StrengthReducedU128.Boolean Equals(StrengthReduce.StrengthReducedU128)
+027C03000004037B0300000428610000062A
+  ldarg.0
+  ldflda
+  ldarg.1
+  ldfld
+  call Boolean Equals(StrengthReduce.UInt128)
+  ret
+StrengthReduce.StrengthReducedU128.Boolean Equals(System.Object)
+0375020000022C1003A5020000020A0206280A0000062B01162A
+  ldarg.1
+  isinst
+  brfalse.s
+  ldarg.1
+  unbox.any
+  stloc.0
+  ldarg.0
+  ldloc.0
+  call Boolean Equals(StrengthReduce.StrengthReducedU128)
+  br.s
+  ldc.i4.0
+  ret
+StrengthReduce.StrengthReducedU128.Int32 GetHashCode()
+027C03000004FE16080000026F1400000A2A
+  ldarg.0
+  ldflda
+  constrained.
+  callvirt Int32 GetHashCode()
+  ret
+StrengthReduce.StrengthReducedU128.Boolean op_Equality(StrengthReduce.StrengthReducedU128, StrengthReduce.StrengthReducedU128)
+0F0003280A0000062A
+  ldarga.s
+  ldarg.1
+  call Boolean Equals(StrengthReduce.StrengthReducedU128)
+  ret
+StrengthReduce.StrengthReducedU128.Boolean op_Inequality(StrengthReduce.StrengthReducedU128, StrengthReduce.StrengthReducedU128)
+0F0003280A00000616FE012A
+  ldarga.s
+  ldarg.1
+  call Boolean Equals(StrengthReduce.StrengthReducedU128)
+  ldc.i4.0
+  ceq
+  ret
+StrengthReduce.StrengthReducedU16.Void .ctor(UInt16)
+00036E28860000060002037D06000004036E288B0000060A02062D03162B07036E288D0000067D0700000402062D13156E036E5C176A2893000006288A0000062B01167D050000042A
+  nop
+  ldarg.1
+  conv.u8
+  call Void RequireNonzero(UInt64)
+  nop
+  ldarg.0
+  ldarg.1
+  stfld
+  ldarg.1
+  conv.u8
+  call Boolean IsPowerOfTwo(UInt64)
+  stloc.0
+  ldarg.0
+  ldloc.0
+  brtrue.s
+  ldc.i4.0
+  br.s
+  ldarg.1
+  conv.u8
+  call Int32 TrailingZeros(UInt64)
+  stfld
+  ldarg.0
+  ldloc.0
+  brtrue.s
+  ldc.i4.m1
+  conv.u8
+  ldarg.1
+  conv.u8
+  div.un
+  ldc.i4.1
+  conv.i8
+  call UInt64 Add64(UInt64, UInt64)
+  call UInt32 Narrow32(UInt64)
+  br.s
+  ldc.i4.0
+  stfld
+  ret
+StrengthReduce.StrengthReducedU16.Boolean get_IsValid()
+027B0600000416FE032A
+  ldarg.0
+  ldfld
+  ldc.i4.0
+  cgt.un
+  ret
+StrengthReduce.StrengthReducedU16.UInt16 Get()
+00027B060000046E288400000600027B060000040A2B00062A
+  nop
+  ldarg.0
+  ldfld
+  conv.u8
+  call Void RequireInitialized(UInt64)
+  nop
+  ldarg.0
+  ldfld
+  stloc.0
+  br.s
+  ldloc.0
+  ret
+StrengthReduce.StrengthReducedU16.UInt16 Divide(UInt16)
+00027B060000046E288400000600027B0500000416FE010C082C1600036E027B07000004288F00000628890000060D2B35036E027B050000041F10646ED90A036E027B050000046E20FFFF00006A5FD91F10640B060728930000061F106428890000060D2B00092A
+  nop
+  ldarg.0
+  ldfld
+  conv.u8
+  call Void RequireInitialized(UInt64)
+  nop
+  ldarg.0
+  ldfld
+  ldc.i4.0
+  ceq
+  stloc.2
+  ldloc.2
+  brfalse.s
+  nop
+  ldarg.1
+  conv.u8
+  ldarg.0
+  ldfld
+  call UInt64 ShiftRight64(UInt64, Int32)
+  call UInt16 Narrow16(UInt64)
+  stloc.3
+  br.s
+  ldarg.1
+  conv.u8
+  ldarg.0
+  ldfld
+  ldc.i4.s
+  shr.un
+  conv.u8
+  mul.ovf.un
+  stloc.0
+  ldarg.1
+  conv.u8
+  ldarg.0
+  ldfld
+  conv.u8
+  ldc.i4
+  conv.i8
+  and
+  mul.ovf.un
+  ldc.i4.s
+  shr.un
+  stloc.1
+  ldloc.0
+  ldloc.1
+  call UInt64 Add64(UInt64, UInt64)
+  ldc.i4.s
+  shr.un
+  call UInt16 Narrow16(UInt64)
+  stloc.3
+  br.s
+  ldloc.3
+  ret
+StrengthReduce.StrengthReducedU16.UInt16 Remainder(UInt16)
+00027B060000046E288400000600027B0500000416FE010B072C1600036E027B060000046E176ADB5F28890000060C2B20020328120000060A036E066E027B060000046E28A100000628890000060C2B00082A
+  nop
+  ldarg.0
+  ldfld
+  conv.u8
+  call Void RequireInitialized(UInt64)
+  nop
+  ldarg.0
+  ldfld
+  ldc.i4.0
+  ceq
+  stloc.1
+  ldloc.1
+  brfalse.s
+  nop
+  ldarg.1
+  conv.u8
+  ldarg.0
+  ldfld
+  conv.u8
+  ldc.i4.1
+  conv.i8
+  sub.ovf.un
+  and
+  call UInt16 Narrow16(UInt64)
+  stloc.2
+  br.s
+  ldarg.0
+  ldarg.1
+  call UInt16 Divide(UInt16)
+  stloc.0
+  ldarg.1
+  conv.u8
+  ldloc.0
+  conv.u8
+  ldarg.0
+  ldfld
+  conv.u8
+  call UInt64 Remainder64(UInt64, UInt64, UInt64)
+  call UInt16 Narrow16(UInt64)
+  stloc.2
+  br.s
+  ldloc.2
+  ret
+StrengthReduce.StrengthReducedU16.System.ValueTuple`2[System.UInt16,System.UInt16] DivRem(UInt16)
+00020328120000060A06036E066E027B060000046E28A10000062889000006731500000A0B2B00072A
+  nop
+  ldarg.0
+  ldarg.1
+  call UInt16 Divide(UInt16)
+  stloc.0
+  ldloc.0
+  ldarg.1
+  conv.u8
+  ldloc.0
+  conv.u8
+  ldarg.0
+  ldfld
+  conv.u8
+  call UInt64 Remainder64(UInt64, UInt64, UInt64)
+  call UInt16 Narrow16(UInt64)
+  newobj Void .ctor(UInt16, UInt16)
+  stloc.1
+  br.s
+  ldloc.1
+  ret
+StrengthReduce.StrengthReducedU16.System.ValueTuple`2[System.UInt16,System.UInt16] DivRem(UInt16, StrengthReduce.StrengthReducedU16)
+0F010228140000062A
+  ldarga.s
+  ldarg.0
+  call System.ValueTuple`2[System.UInt16,System.UInt16] DivRem(UInt16)
+  ret
+StrengthReduce.StrengthReducedU16.UInt16 op_Division(UInt16, StrengthReduce.StrengthReducedU16)
+0F010228120000062A
+  ldarga.s
+  ldarg.0
+  call UInt16 Divide(UInt16)
+  ret
+StrengthReduce.StrengthReducedU16.UInt16 op_Modulus(UInt16, StrengthReduce.StrengthReducedU16)
+0F010228130000062A
+  ldarga.s
+  ldarg.0
+  call UInt16 Remainder(UInt16)
+  ret
+StrengthReduce.StrengthReducedU16.Boolean Equals(StrengthReduce.StrengthReducedU16)
+027C06000004037B06000004281600000A2A
+  ldarg.0
+  ldflda
+  ldarg.1
+  ldfld
+  call Boolean Equals(UInt16)
+  ret
+StrengthReduce.StrengthReducedU16.Boolean Equals(System.Object)
+0375030000022C1003A5030000020A020628180000062B01162A
+  ldarg.1
+  isinst
+  brfalse.s
+  ldarg.1
+  unbox.any
+  stloc.0
+  ldarg.0
+  ldloc.0
+  call Boolean Equals(StrengthReduce.StrengthReducedU16)
+  br.s
+  ldc.i4.0
+  ret
+StrengthReduce.StrengthReducedU16.Int32 GetHashCode()
+027C06000004281700000A2A
+  ldarg.0
+  ldflda
+  call Int32 GetHashCode()
+  ret
+StrengthReduce.StrengthReducedU16.Boolean op_Equality(StrengthReduce.StrengthReducedU16, StrengthReduce.StrengthReducedU16)
+0F000328180000062A
+  ldarga.s
+  ldarg.1
+  call Boolean Equals(StrengthReduce.StrengthReducedU16)
+  ret
+StrengthReduce.StrengthReducedU16.Boolean op_Inequality(StrengthReduce.StrengthReducedU16, StrengthReduce.StrengthReducedU16)
+0F0003281800000616FE012A
+  ldarga.s
+  ldarg.1
+  call Boolean Equals(StrengthReduce.StrengthReducedU16)
+  ldc.i4.0
+  ceq
+  ret
+StrengthReduce.StrengthReducedU32.Void .ctor(UInt32)
+00036E28860000060002037D09000004036E288B0000060A02062D03162B07036E288D0000067D0A00000402062D0E156A036E5C176A28930000062B02166A7D080000042A
+  nop
+  ldarg.1
+  conv.u8
+  call Void RequireNonzero(UInt64)
+  nop
+  ldarg.0
+  ldarg.1
+  stfld
+  ldarg.1
+  conv.u8
+  call Boolean IsPowerOfTwo(UInt64)
+  stloc.0
+  ldarg.0
+  ldloc.0
+  brtrue.s
+  ldc.i4.0
+  br.s
+  ldarg.1
+  conv.u8
+  call Int32 TrailingZeros(UInt64)
+  stfld
+  ldarg.0
+  ldloc.0
+  brtrue.s
+  ldc.i4.m1
+  conv.i8
+  ldarg.1
+  conv.u8
+  div.un
+  ldc.i4.1
+  conv.i8
+  call UInt64 Add64(UInt64, UInt64)
+  br.s
+  ldc.i4.0
+  conv.i8
+  stfld
+  ret
+StrengthReduce.StrengthReducedU32.Boolean get_IsValid()
+027B0900000416FE032A
+  ldarg.0
+  ldfld
+  ldc.i4.0
+  cgt.un
+  ret
+StrengthReduce.StrengthReducedU32.UInt32 Get()
+00027B090000046E288400000600027B090000040A2B00062A
+  nop
+  ldarg.0
+  ldfld
+  conv.u8
+  call Void RequireInitialized(UInt64)
+  nop
+  ldarg.0
+  ldfld
+  stloc.0
+  br.s
+  ldloc.0
+  ret
+StrengthReduce.StrengthReducedU32.UInt32 Divide(UInt32)
+00027B090000046E288400000600027B08000004166AFE010C082C1600036E027B0A000004288F000006288A0000060D2B2F036E027B080000041F2064D90A036E027B08000004156E5FD91F20640B060728930000061F2064288A0000060D2B00092A
+  nop
+  ldarg.0
+  ldfld
+  conv.u8
+  call Void RequireInitialized(UInt64)
+  nop
+  ldarg.0
+  ldfld
+  ldc.i4.0
+  conv.i8
+  ceq
+  stloc.2
+  ldloc.2
+  brfalse.s
+  nop
+  ldarg.1
+  conv.u8
+  ldarg.0
+  ldfld
+  call UInt64 ShiftRight64(UInt64, Int32)
+  call UInt32 Narrow32(UInt64)
+  stloc.3
+  br.s
+  ldarg.1
+  conv.u8
+  ldarg.0
+  ldfld
+  ldc.i4.s
+  shr.un
+  mul.ovf.un
+  stloc.0
+  ldarg.1
+  conv.u8
+  ldarg.0
+  ldfld
+  ldc.i4.m1
+  conv.u8
+  and
+  mul.ovf.un
+  ldc.i4.s
+  shr.un
+  stloc.1
+  ldloc.0
+  ldloc.1
+  call UInt64 Add64(UInt64, UInt64)
+  ldc.i4.s
+  shr.un
+  call UInt32 Narrow32(UInt64)
+  stloc.3
+  br.s
+  ldloc.3
+  ret
+StrengthReduce.StrengthReducedU32.UInt32 Remainder(UInt32)
+00027B090000046E288400000600027B08000004166AFE010B072C1600036E027B090000046E176ADB5F288A0000060C2B33027B08000004036E289A0000060D1203285A0000060A06027B090000046E289A0000060D12032859000006288A0000060C2B00082A
+  nop
+  ldarg.0
+  ldfld
+  conv.u8
+  call Void RequireInitialized(UInt64)
+  nop
+  ldarg.0
+  ldfld
+  ldc.i4.0
+  conv.i8
+  ceq
+  stloc.1
+  ldloc.1
+  brfalse.s
+  nop
+  ldarg.1
+  conv.u8
+  ldarg.0
+  ldfld
+  conv.u8
+  ldc.i4.1
+  conv.i8
+  sub.ovf.un
+  and
+  call UInt32 Narrow32(UInt64)
+  stloc.2
+  br.s
+  ldarg.0
+  ldfld
+  ldarg.1
+  conv.u8
+  call StrengthReduce.UInt128 Multiply64(UInt64, UInt64)
+  stloc.3
+  ldloca.s
+  call UInt64 get_Low()
+  stloc.0
+  ldloc.0
+  ldarg.0
+  ldfld
+  conv.u8
+  call StrengthReduce.UInt128 Multiply64(UInt64, UInt64)
+  stloc.3
+  ldloca.s
+  call UInt64 get_High()
+  call UInt32 Narrow32(UInt64)
+  stloc.2
+  br.s
+  ldloc.2
+  ret
+StrengthReduce.StrengthReducedU32.System.ValueTuple`2[System.UInt32,System.UInt32] DivRem(UInt32)
+00020328200000060A06036E066E027B090000046E28A1000006288A000006731800000A0B2B00072A
+  nop
+  ldarg.0
+  ldarg.1
+  call UInt32 Divide(UInt32)
+  stloc.0
+  ldloc.0
+  ldarg.1
+  conv.u8
+  ldloc.0
+  conv.u8
+  ldarg.0
+  ldfld
+  conv.u8
+  call UInt64 Remainder64(UInt64, UInt64, UInt64)
+  call UInt32 Narrow32(UInt64)
+  newobj Void .ctor(UInt32, UInt32)
+  stloc.1
+  br.s
+  ldloc.1
+  ret
+StrengthReduce.StrengthReducedU32.System.ValueTuple`2[System.UInt32,System.UInt32] DivRem(UInt32, StrengthReduce.StrengthReducedU32)
+0F010228220000062A
+  ldarga.s
+  ldarg.0
+  call System.ValueTuple`2[System.UInt32,System.UInt32] DivRem(UInt32)
+  ret
+StrengthReduce.StrengthReducedU32.UInt32 op_Division(UInt32, StrengthReduce.StrengthReducedU32)
+0F010228200000062A
+  ldarga.s
+  ldarg.0
+  call UInt32 Divide(UInt32)
+  ret
+StrengthReduce.StrengthReducedU32.UInt32 op_Modulus(UInt32, StrengthReduce.StrengthReducedU32)
+0F010228210000062A
+  ldarga.s
+  ldarg.0
+  call UInt32 Remainder(UInt32)
+  ret
+StrengthReduce.StrengthReducedU32.Boolean Equals(StrengthReduce.StrengthReducedU32)
+027C09000004037B09000004281900000A2A
+  ldarg.0
+  ldflda
+  ldarg.1
+  ldfld
+  call Boolean Equals(UInt32)
+  ret
+StrengthReduce.StrengthReducedU32.Boolean Equals(System.Object)
+0375040000022C1003A5040000020A020628260000062B01162A
+  ldarg.1
+  isinst
+  brfalse.s
+  ldarg.1
+  unbox.any
+  stloc.0
+  ldarg.0
+  ldloc.0
+  call Boolean Equals(StrengthReduce.StrengthReducedU32)
+  br.s
+  ldc.i4.0
+  ret
+StrengthReduce.StrengthReducedU32.Int32 GetHashCode()
+027C09000004281A00000A2A
+  ldarg.0
+  ldflda
+  call Int32 GetHashCode()
+  ret
+StrengthReduce.StrengthReducedU32.Boolean op_Equality(StrengthReduce.StrengthReducedU32, StrengthReduce.StrengthReducedU32)
+0F000328260000062A
+  ldarga.s
+  ldarg.1
+  call Boolean Equals(StrengthReduce.StrengthReducedU32)
+  ret
+StrengthReduce.StrengthReducedU32.Boolean op_Inequality(StrengthReduce.StrengthReducedU32, StrengthReduce.StrengthReducedU32)
+0F0003282600000616FE012A
+  ldarga.s
+  ldarg.1
+  call Boolean Equals(StrengthReduce.StrengthReducedU32)
+  ldc.i4.0
+  ceq
+  ret
+StrengthReduce.StrengthReducedU64.Void .ctor(UInt64)
+000328860000060002037D0C00000403288B0000060A02062D03162B0603288D0000067D0D00000402062D1203289D000006285D00000628970000062B05285C0000067D0B0000042A
+  nop
+  ldarg.1
+  call Void RequireNonzero(UInt64)
+  nop
+  ldarg.0
+  ldarg.1
+  stfld
+  ldarg.1
+  call Boolean IsPowerOfTwo(UInt64)
+  stloc.0
+  ldarg.0
+  ldloc.0
+  brtrue.s
+  ldc.i4.0
+  br.s
+  ldarg.1
+  call Int32 TrailingZeros(UInt64)
+  stfld
+  ldarg.0
+  ldloc.0
+  brtrue.s
+  ldarg.1
+  call StrengthReduce.UInt128 DivideMax128By64(UInt64)
+  call StrengthReduce.UInt128 get_One()
+  call StrengthReduce.UInt128 Add128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  br.s
+  call StrengthReduce.UInt128 get_Zero()
+  stfld
+  ret
+StrengthReduce.StrengthReducedU64.Boolean get_IsValid()
+027B0C000004166AFE032A
+  ldarg.0
+  ldfld
+  ldc.i4.0
+  conv.i8
+  cgt.un
+  ret
+StrengthReduce.StrengthReducedU64.UInt64 Get()
+00027B0C000004288400000600027B0C0000040A2B00062A
+  nop
+  ldarg.0
+  ldfld
+  call Void RequireInitialized(UInt64)
+  nop
+  ldarg.0
+  ldfld
+  stloc.0
+  br.s
+  ldloc.0
+  ret
+StrengthReduce.StrengthReducedU64.UInt64 Divide(UInt64)
+00027B0C000004288400000600027C0B000004285B0000060C082C100003027B0D000004288F0000060D2B4503027C0B0000042859000006289A0000060A03027C0B000004285A000006289A0000061304120428590000060B0607735800000628970000061304120428590000060D2B00092A
+  nop
+  ldarg.0
+  ldfld
+  call Void RequireInitialized(UInt64)
+  nop
+  ldarg.0
+  ldflda
+  call Boolean get_IsZero()
+  stloc.2
+  ldloc.2
+  brfalse.s
+  nop
+  ldarg.1
+  ldarg.0
+  ldfld
+  call UInt64 ShiftRight64(UInt64, Int32)
+  stloc.3
+  br.s
+  ldarg.1
+  ldarg.0
+  ldflda
+  call UInt64 get_High()
+  call StrengthReduce.UInt128 Multiply64(UInt64, UInt64)
+  stloc.0
+  ldarg.1
+  ldarg.0
+  ldflda
+  call UInt64 get_Low()
+  call StrengthReduce.UInt128 Multiply64(UInt64, UInt64)
+  stloc.s
+  ldloca.s
+  call UInt64 get_High()
+  stloc.1
+  ldloc.0
+  ldloc.1
+  newobj Void .ctor(UInt64)
+  call StrengthReduce.UInt128 Add128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.s
+  ldloca.s
+  call UInt64 get_High()
+  stloc.3
+  br.s
+  ldloc.3
+  ret
+StrengthReduce.StrengthReducedU64.UInt64 Remainder(UInt64)
+00027B0C000004288400000600027C0B000004285B0000060A062C0F0003027B0C000004176ADB5F0B2B16030203282E000006027B0C00000428A10000060B2B00072A
+  nop
+  ldarg.0
+  ldfld
+  call Void RequireInitialized(UInt64)
+  nop
+  ldarg.0
+  ldflda
+  call Boolean get_IsZero()
+  stloc.0
+  ldloc.0
+  brfalse.s
+  nop
+  ldarg.1
+  ldarg.0
+  ldfld
+  ldc.i4.1
+  conv.i8
+  sub.ovf.un
+  and
+  stloc.1
+  br.s
+  ldarg.1
+  ldarg.0
+  ldarg.1
+  call UInt64 Divide(UInt64)
+  ldarg.0
+  ldfld
+  call UInt64 Remainder64(UInt64, UInt64, UInt64)
+  stloc.1
+  br.s
+  ldloc.1
+  ret
+StrengthReduce.StrengthReducedU64.System.ValueTuple`2[System.UInt64,System.UInt64] DivRem(UInt64)
+000203282E0000060A060306027B0C00000428A1000006731B00000A0B2B00072A
+  nop
+  ldarg.0
+  ldarg.1
+  call UInt64 Divide(UInt64)
+  stloc.0
+  ldloc.0
+  ldarg.1
+  ldloc.0
+  ldarg.0
+  ldfld
+  call UInt64 Remainder64(UInt64, UInt64, UInt64)
+  newobj Void .ctor(UInt64, UInt64)
+  stloc.1
+  br.s
+  ldloc.1
+  ret
+StrengthReduce.StrengthReducedU64.System.ValueTuple`2[System.UInt64,System.UInt64] DivRem(UInt64, StrengthReduce.StrengthReducedU64)
+0F010228300000062A
+  ldarga.s
+  ldarg.0
+  call System.ValueTuple`2[System.UInt64,System.UInt64] DivRem(UInt64)
+  ret
+StrengthReduce.StrengthReducedU64.UInt64 op_Division(UInt64, StrengthReduce.StrengthReducedU64)
+0F0102282E0000062A
+  ldarga.s
+  ldarg.0
+  call UInt64 Divide(UInt64)
+  ret
+StrengthReduce.StrengthReducedU64.UInt64 op_Modulus(UInt64, StrengthReduce.StrengthReducedU64)
+0F0102282F0000062A
+  ldarga.s
+  ldarg.0
+  call UInt64 Remainder(UInt64)
+  ret
+StrengthReduce.StrengthReducedU64.Boolean Equals(StrengthReduce.StrengthReducedU64)
+027C0C000004037B0C000004281C00000A2A
+  ldarg.0
+  ldflda
+  ldarg.1
+  ldfld
+  call Boolean Equals(UInt64)
+  ret
+StrengthReduce.StrengthReducedU64.Boolean Equals(System.Object)
+0375050000022C1003A5050000020A020628340000062B01162A
+  ldarg.1
+  isinst
+  brfalse.s
+  ldarg.1
+  unbox.any
+  stloc.0
+  ldarg.0
+  ldloc.0
+  call Boolean Equals(StrengthReduce.StrengthReducedU64)
+  br.s
+  ldc.i4.0
+  ret
+StrengthReduce.StrengthReducedU64.Int32 GetHashCode()
+027C0C000004281D00000A2A
+  ldarg.0
+  ldflda
+  call Int32 GetHashCode()
+  ret
+StrengthReduce.StrengthReducedU64.Boolean op_Equality(StrengthReduce.StrengthReducedU64, StrengthReduce.StrengthReducedU64)
+0F000328340000062A
+  ldarga.s
+  ldarg.1
+  call Boolean Equals(StrengthReduce.StrengthReducedU64)
+  ret
+StrengthReduce.StrengthReducedU64.Boolean op_Inequality(StrengthReduce.StrengthReducedU64, StrengthReduce.StrengthReducedU64)
+0F0003283400000616FE012A
+  ldarga.s
+  ldarg.1
+  call Boolean Equals(StrengthReduce.StrengthReducedU64)
+  ldc.i4.0
+  ceq
+  ret
+StrengthReduce.StrengthReducedU8.Void .ctor(Byte)
+00036E28860000060002037D0F000004036E288B0000060A02062D03162B07036E288D0000067D1000000402062D1720FFFF00006A036E5C176A289300000628890000062B01167D0E0000042A
+  nop
+  ldarg.1
+  conv.u8
+  call Void RequireNonzero(UInt64)
+  nop
+  ldarg.0
+  ldarg.1
+  stfld
+  ldarg.1
+  conv.u8
+  call Boolean IsPowerOfTwo(UInt64)
+  stloc.0
+  ldarg.0
+  ldloc.0
+  brtrue.s
+  ldc.i4.0
+  br.s
+  ldarg.1
+  conv.u8
+  call Int32 TrailingZeros(UInt64)
+  stfld
+  ldarg.0
+  ldloc.0
+  brtrue.s
+  ldc.i4
+  conv.i8
+  ldarg.1
+  conv.u8
+  div.un
+  ldc.i4.1
+  conv.i8
+  call UInt64 Add64(UInt64, UInt64)
+  call UInt16 Narrow16(UInt64)
+  br.s
+  ldc.i4.0
+  stfld
+  ret
+StrengthReduce.StrengthReducedU8.Boolean get_IsValid()
+027B0F00000416FE032A
+  ldarg.0
+  ldfld
+  ldc.i4.0
+  cgt.un
+  ret
+StrengthReduce.StrengthReducedU8.Byte Get()
+00027B0F0000046E288400000600027B0F0000040A2B00062A
+  nop
+  ldarg.0
+  ldfld
+  conv.u8
+  call Void RequireInitialized(UInt64)
+  nop
+  ldarg.0
+  ldfld
+  stloc.0
+  br.s
+  ldloc.0
+  ret
+StrengthReduce.StrengthReducedU8.Byte Divide(Byte)
+00027B0F0000046E288400000600027B0E00000416FE010C082C1600036E027B10000004288F00000628880000060D2B32036E027B0E0000046E1E64D90A036E027B0E0000046E20FF0000006A5FD91E640B060728930000061E6428880000060D2B00092A
+  nop
+  ldarg.0
+  ldfld
+  conv.u8
+  call Void RequireInitialized(UInt64)
+  nop
+  ldarg.0
+  ldfld
+  ldc.i4.0
+  ceq
+  stloc.2
+  ldloc.2
+  brfalse.s
+  nop
+  ldarg.1
+  conv.u8
+  ldarg.0
+  ldfld
+  call UInt64 ShiftRight64(UInt64, Int32)
+  call Byte Narrow8(UInt64)
+  stloc.3
+  br.s
+  ldarg.1
+  conv.u8
+  ldarg.0
+  ldfld
+  conv.u8
+  ldc.i4.8
+  shr.un
+  mul.ovf.un
+  stloc.0
+  ldarg.1
+  conv.u8
+  ldarg.0
+  ldfld
+  conv.u8
+  ldc.i4
+  conv.i8
+  and
+  mul.ovf.un
+  ldc.i4.8
+  shr.un
+  stloc.1
+  ldloc.0
+  ldloc.1
+  call UInt64 Add64(UInt64, UInt64)
+  ldc.i4.8
+  shr.un
+  call Byte Narrow8(UInt64)
+  stloc.3
+  br.s
+  ldloc.3
+  ret
+StrengthReduce.StrengthReducedU8.Byte Remainder(Byte)
+00027B0F0000046E288400000600027B0E00000416FE010B072C1600036E027B0F0000046E176ADB5F28880000060C2B26027B0E0000046E036ED920FFFF00006A5F0A06027B0F0000046ED91F106428880000060C2B00082A
+  nop
+  ldarg.0
+  ldfld
+  conv.u8
+  call Void RequireInitialized(UInt64)
+  nop
+  ldarg.0
+  ldfld
+  ldc.i4.0
+  ceq
+  stloc.1
+  ldloc.1
+  brfalse.s
+  nop
+  ldarg.1
+  conv.u8
+  ldarg.0
+  ldfld
+  conv.u8
+  ldc.i4.1
+  conv.i8
+  sub.ovf.un
+  and
+  call Byte Narrow8(UInt64)
+  stloc.2
+  br.s
+  ldarg.0
+  ldfld
+  conv.u8
+  ldarg.1
+  conv.u8
+  mul.ovf.un
+  ldc.i4
+  conv.i8
+  and
+  stloc.0
+  ldloc.0
+  ldarg.0
+  ldfld
+  conv.u8
+  mul.ovf.un
+  ldc.i4.s
+  shr.un
+  call Byte Narrow8(UInt64)
+  stloc.2
+  br.s
+  ldloc.2
+  ret
+StrengthReduce.StrengthReducedU8.System.ValueTuple`2[System.Byte,System.Byte] DivRem(Byte)
+000203283C0000060A06036E066E027B0F0000046E28A10000062888000006731E00000A0B2B00072A
+  nop
+  ldarg.0
+  ldarg.1
+  call Byte Divide(Byte)
+  stloc.0
+  ldloc.0
+  ldarg.1
+  conv.u8
+  ldloc.0
+  conv.u8
+  ldarg.0
+  ldfld
+  conv.u8
+  call UInt64 Remainder64(UInt64, UInt64, UInt64)
+  call Byte Narrow8(UInt64)
+  newobj Void .ctor(Byte, Byte)
+  stloc.1
+  br.s
+  ldloc.1
+  ret
+StrengthReduce.StrengthReducedU8.System.ValueTuple`2[System.Byte,System.Byte] DivRem(Byte, StrengthReduce.StrengthReducedU8)
+0F0102283E0000062A
+  ldarga.s
+  ldarg.0
+  call System.ValueTuple`2[System.Byte,System.Byte] DivRem(Byte)
+  ret
+StrengthReduce.StrengthReducedU8.Byte op_Division(Byte, StrengthReduce.StrengthReducedU8)
+0F0102283C0000062A
+  ldarga.s
+  ldarg.0
+  call Byte Divide(Byte)
+  ret
+StrengthReduce.StrengthReducedU8.Byte op_Modulus(Byte, StrengthReduce.StrengthReducedU8)
+0F0102283D0000062A
+  ldarga.s
+  ldarg.0
+  call Byte Remainder(Byte)
+  ret
+StrengthReduce.StrengthReducedU8.Boolean Equals(StrengthReduce.StrengthReducedU8)
+027C0F000004037B0F000004281F00000A2A
+  ldarg.0
+  ldflda
+  ldarg.1
+  ldfld
+  call Boolean Equals(Byte)
+  ret
+StrengthReduce.StrengthReducedU8.Boolean Equals(System.Object)
+0375060000022C1003A5060000020A020628420000062B01162A
+  ldarg.1
+  isinst
+  brfalse.s
+  ldarg.1
+  unbox.any
+  stloc.0
+  ldarg.0
+  ldloc.0
+  call Boolean Equals(StrengthReduce.StrengthReducedU8)
+  br.s
+  ldc.i4.0
+  ret
+StrengthReduce.StrengthReducedU8.Int32 GetHashCode()
+027C0F000004282000000A2A
+  ldarg.0
+  ldflda
+  call Int32 GetHashCode()
+  ret
+StrengthReduce.StrengthReducedU8.Boolean op_Equality(StrengthReduce.StrengthReducedU8, StrengthReduce.StrengthReducedU8)
+0F000328420000062A
+  ldarga.s
+  ldarg.1
+  call Boolean Equals(StrengthReduce.StrengthReducedU8)
+  ret
+StrengthReduce.StrengthReducedU8.Boolean op_Inequality(StrengthReduce.StrengthReducedU8, StrengthReduce.StrengthReducedU8)
+0F0003284200000616FE012A
+  ldarga.s
+  ldarg.1
+  call Boolean Equals(StrengthReduce.StrengthReducedU8)
+  ldc.i4.0
+  ceq
+  ret
+StrengthReduce.StrengthReducedUSize.Void .ctor(UIntPtr)
+00285000000600020F01282100000A732B0000067D110000042A
+  nop
+  call Void RequireNativeWidth()
+  nop
+  ldarg.0
+  ldarga.s
+  call UInt64 ToUInt64()
+  newobj Void .ctor(UInt64)
+  stfld
+  ret
+StrengthReduce.StrengthReducedUSize.Boolean get_IsValid()
+027C11000004282C0000062A
+  ldarg.0
+  ldflda
+  call Boolean get_IsValid()
+  ret
+StrengthReduce.StrengthReducedUSize.UIntPtr Get()
+027C11000004282D00000628510000062A
+  ldarg.0
+  ldflda
+  call UInt64 Get()
+  call UIntPtr ToNative(UInt64)
+  ret
+StrengthReduce.StrengthReducedUSize.UIntPtr Divide(UIntPtr)
+00285000000600027C110000040F01282100000A282E00000628510000060A2B00062A
+  nop
+  call Void RequireNativeWidth()
+  nop
+  ldarg.0
+  ldflda
+  ldarga.s
+  call UInt64 ToUInt64()
+  call UInt64 Divide(UInt64)
+  call UIntPtr ToNative(UInt64)
+  stloc.0
+  br.s
+  ldloc.0
+  ret
+StrengthReduce.StrengthReducedUSize.UIntPtr Remainder(UIntPtr)
+00285000000600027C110000040F01282100000A282F00000628510000060A2B00062A
+  nop
+  call Void RequireNativeWidth()
+  nop
+  ldarg.0
+  ldflda
+  ldarga.s
+  call UInt64 ToUInt64()
+  call UInt64 Remainder(UInt64)
+  call UIntPtr ToNative(UInt64)
+  stloc.0
+  br.s
+  ldloc.0
+  ret
+StrengthReduce.StrengthReducedUSize.System.ValueTuple`2[System.UIntPtr,System.UIntPtr] DivRem(UIntPtr)
+00285000000600027C110000040F01282100000A2830000006257B2200000A0A7B2300000A0B062851000006072851000006732400000A0C2B00082A
+  nop
+  call Void RequireNativeWidth()
+  nop
+  ldarg.0
+  ldflda
+  ldarga.s
+  call UInt64 ToUInt64()
+  call System.ValueTuple`2[System.UInt64,System.UInt64] DivRem(UInt64)
+  dup
+  ldfld
+  stloc.0
+  ldfld
+  stloc.1
+  ldloc.0
+  call UIntPtr ToNative(UInt64)
+  ldloc.1
+  call UIntPtr ToNative(UInt64)
+  newobj Void .ctor(UIntPtr, UIntPtr)
+  stloc.2
+  br.s
+  ldloc.2
+  ret
+StrengthReduce.StrengthReducedUSize.System.ValueTuple`2[System.UIntPtr,System.UIntPtr] DivRem(UIntPtr, StrengthReduce.StrengthReducedUSize)
+0F0102284C0000062A
+  ldarga.s
+  ldarg.0
+  call System.ValueTuple`2[System.UIntPtr,System.UIntPtr] DivRem(UIntPtr)
+  ret
+StrengthReduce.StrengthReducedUSize.UIntPtr op_Division(UIntPtr, StrengthReduce.StrengthReducedUSize)
+0F0102284A0000062A
+  ldarga.s
+  ldarg.0
+  call UIntPtr Divide(UIntPtr)
+  ret
+StrengthReduce.StrengthReducedUSize.UIntPtr op_Modulus(UIntPtr, StrengthReduce.StrengthReducedUSize)
+0F0102284B0000062A
+  ldarga.s
+  ldarg.0
+  call UIntPtr Remainder(UIntPtr)
+  ret
+StrengthReduce.StrengthReducedUSize.Void RequireNativeWidth()
+00282500000A1A2E0D282500000A1EFE0116FE012B01160A062C0C007201000070732600000A7A2A
+  nop
+  call Int32 get_Size()
+  ldc.i4.4
+  beq.s
+  call Int32 get_Size()
+  ldc.i4.8
+  ceq
+  ldc.i4.0
+  ceq
+  br.s
+  ldc.i4.0
+  stloc.0
+  ldloc.0
+  brfalse.s
+  nop
+  ldstr
+  newobj Void .ctor(System.String)
+  throw
+  ret
+StrengthReduce.StrengthReducedUSize.UIntPtr ToNative(UInt64)
+00285000000600282500000A1AFE010A062C110002288A0000060B07732700000A0C2B0902732800000A0C2B00082A
+  nop
+  call Void RequireNativeWidth()
+  nop
+  call Int32 get_Size()
+  ldc.i4.4
+  ceq
+  stloc.0
+  ldloc.0
+  brfalse.s
+  nop
+  ldarg.0
+  call UInt32 Narrow32(UInt64)
+  stloc.1
+  ldloc.1
+  newobj Void .ctor(UInt32)
+  stloc.2
+  br.s
+  ldarg.0
+  newobj Void .ctor(UInt64)
+  stloc.2
+  br.s
+  ldloc.2
+  ret
+StrengthReduce.StrengthReducedUSize.Boolean Equals(StrengthReduce.StrengthReducedUSize)
+027C11000004037B1100000428340000062A
+  ldarg.0
+  ldflda
+  ldarg.1
+  ldfld
+  call Boolean Equals(StrengthReduce.StrengthReducedU64)
+  ret
+StrengthReduce.StrengthReducedUSize.Boolean Equals(System.Object)
+0375070000022C1003A5070000020A020628520000062B01162A
+  ldarg.1
+  isinst
+  brfalse.s
+  ldarg.1
+  unbox.any
+  stloc.0
+  ldarg.0
+  ldloc.0
+  call Boolean Equals(StrengthReduce.StrengthReducedUSize)
+  br.s
+  ldc.i4.0
+  ret
+StrengthReduce.StrengthReducedUSize.Int32 GetHashCode()
+027C11000004FE16050000026F1400000A2A
+  ldarg.0
+  ldflda
+  constrained.
+  callvirt Int32 GetHashCode()
+  ret
+StrengthReduce.StrengthReducedUSize.Boolean op_Equality(StrengthReduce.StrengthReducedUSize, StrengthReduce.StrengthReducedUSize)
+0F000328520000062A
+  ldarga.s
+  ldarg.1
+  call Boolean Equals(StrengthReduce.StrengthReducedUSize)
+  ret
+StrengthReduce.StrengthReducedUSize.Boolean op_Inequality(StrengthReduce.StrengthReducedUSize, StrengthReduce.StrengthReducedUSize)
+0F0003285200000616FE012A
+  ldarga.s
+  ldarg.1
+  call Boolean Equals(StrengthReduce.StrengthReducedUSize)
+  ldc.i4.0
+  ceq
+  ret
+StrengthReduce.UInt128.Void .ctor(UInt64, UInt64)
+0002037D1200000402047D130000042A
+  nop
+  ldarg.0
+  ldarg.1
+  stfld
+  ldarg.0
+  ldarg.2
+  stfld
+  ret
+StrengthReduce.UInt128.Void .ctor(UInt64)
+02166A03285700000600002A
+  ldarg.0
+  ldc.i4.0
+  conv.i8
+  ldarg.1
+  call Void .ctor(UInt64, UInt64)
+  nop
+  nop
+  ret
+StrengthReduce.UInt128.UInt64 get_High()
+027B120000042A
+  ldarg.0
+  ldfld
+  ret
+StrengthReduce.UInt128.UInt64 get_Low()
+027B130000042A
+  ldarg.0
+  ldfld
+  ret
+StrengthReduce.UInt128.Boolean get_IsZero()
+02285900000602285A00000660166AFE012A
+  ldarg.0
+  call UInt64 get_High()
+  ldarg.0
+  call UInt64 get_Low()
+  or
+  ldc.i4.0
+  conv.i8
+  ceq
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 get_Zero()
+1200FE1508000002062A
+  ldloca.s
+  initobj
+  ldloc.0
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 get_One()
+176A73580000062A
+  ldc.i4.1
+  conv.i8
+  newobj Void .ctor(UInt64)
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 get_MaxValue()
+156A156A73570000062A
+  ldc.i4.m1
+  conv.i8
+  ldc.i4.m1
+  conv.i8
+  newobj Void .ctor(UInt64, UInt64)
+  ret
+StrengthReduce.UInt128.System.ValueTuple`2[StrengthReduce.UInt128,StrengthReduce.UInt128] DivRem(StrengthReduce.UInt128, StrengthReduce.UInt128)
+020328A00000062A
+  ldarg.0
+  ldarg.1
+  call System.ValueTuple`2[StrengthReduce.UInt128,StrengthReduce.UInt128] DivRem128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  ret
+StrengthReduce.UInt128.Int32 CompareTo(StrengthReduce.UInt128)
+000228590000060B12010F012859000006282900000A0A062D1702285A0000060B12010F01285A000006282900000A2B01060C2B00082A
+  nop
+  ldarg.0
+  call UInt64 get_High()
+  stloc.1
+  ldloca.s
+  ldarga.s
+  call UInt64 get_High()
+  call Int32 CompareTo(UInt64)
+  stloc.0
+  ldloc.0
+  brtrue.s
+  ldarg.0
+  call UInt64 get_Low()
+  stloc.1
+  ldloca.s
+  ldarga.s
+  call UInt64 get_Low()
+  call Int32 CompareTo(UInt64)
+  br.s
+  ldloc.0
+  stloc.2
+  br.s
+  ldloc.2
+  ret
+StrengthReduce.UInt128.Boolean Equals(StrengthReduce.UInt128)
+0228590000060F012859000006331102285A0000060F01285A000006FE012B01162A
+  ldarg.0
+  call UInt64 get_High()
+  ldarga.s
+  call UInt64 get_High()
+  bne.un.s
+  ldarg.0
+  call UInt64 get_Low()
+  ldarga.s
+  call UInt64 get_Low()
+  ceq
+  br.s
+  ldc.i4.0
+  ret
+StrengthReduce.UInt128.Boolean Equals(System.Object)
+0375080000022C1003A5080000020A020628610000062B01162A
+  ldarg.1
+  isinst
+  brfalse.s
+  ldarg.1
+  unbox.any
+  stloc.0
+  ldarg.0
+  ldloc.0
+  call Boolean Equals(StrengthReduce.UInt128)
+  br.s
+  ldc.i4.0
+  ret
+StrengthReduce.UInt128.Int32 GetHashCode()
+0228590000060A1200281D00000A02285A0000060A1200281D00000A612A
+  ldarg.0
+  call UInt64 get_High()
+  stloc.0
+  ldloca.s
+  call Int32 GetHashCode()
+  ldarg.0
+  call UInt64 get_Low()
+  stloc.0
+  ldloca.s
+  call Int32 GetHashCode()
+  xor
+  ret
+StrengthReduce.UInt128.System.String ToString()
+72750000700228590000060A1200727B000070282A00000A282B00000A02285A0000060A1200727B000070282A00000A282B00000A282C00000A2A
+  ldstr
+  ldarg.0
+  call UInt64 get_High()
+  stloc.0
+  ldloca.s
+  ldstr
+  call System.Globalization.CultureInfo get_InvariantCulture()
+  call System.String ToString(System.String, System.IFormatProvider)
+  ldarg.0
+  call UInt64 get_Low()
+  stloc.0
+  ldloca.s
+  ldstr
+  call System.Globalization.CultureInfo get_InvariantCulture()
+  call System.String ToString(System.String, System.IFormatProvider)
+  call System.String Concat(System.String, System.String, System.String)
+  ret
+StrengthReduce.UInt128.Boolean op_Equality(StrengthReduce.UInt128, StrengthReduce.UInt128)
+0F000328610000062A
+  ldarga.s
+  ldarg.1
+  call Boolean Equals(StrengthReduce.UInt128)
+  ret
+StrengthReduce.UInt128.Boolean op_Inequality(StrengthReduce.UInt128, StrengthReduce.UInt128)
+0F0003286100000616FE012A
+  ldarga.s
+  ldarg.1
+  call Boolean Equals(StrengthReduce.UInt128)
+  ldc.i4.0
+  ceq
+  ret
+StrengthReduce.UInt128.Boolean op_LessThan(StrengthReduce.UInt128, StrengthReduce.UInt128)
+0F0003286000000616FE042A
+  ldarga.s
+  ldarg.1
+  call Int32 CompareTo(StrengthReduce.UInt128)
+  ldc.i4.0
+  clt
+  ret
+StrengthReduce.UInt128.Boolean op_GreaterThan(StrengthReduce.UInt128, StrengthReduce.UInt128)
+0F0003286000000616FE022A
+  ldarga.s
+  ldarg.1
+  call Int32 CompareTo(StrengthReduce.UInt128)
+  ldc.i4.0
+  cgt
+  ret
+StrengthReduce.UInt128.Boolean op_LessThanOrEqual(StrengthReduce.UInt128, StrengthReduce.UInt128)
+0F0003286000000616FE0216FE012A
+  ldarga.s
+  ldarg.1
+  call Int32 CompareTo(StrengthReduce.UInt128)
+  ldc.i4.0
+  cgt
+  ldc.i4.0
+  ceq
+  ret
+StrengthReduce.UInt128.Boolean op_GreaterThanOrEqual(StrengthReduce.UInt128, StrengthReduce.UInt128)
+0F0003286000000616FE0416FE012A
+  ldarga.s
+  ldarg.1
+  call Int32 CompareTo(StrengthReduce.UInt128)
+  ldc.i4.0
+  clt
+  ldc.i4.0
+  ceq
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 op_BitwiseAnd(StrengthReduce.UInt128, StrengthReduce.UInt128)
+0F0028590000060F0128590000065F0F00285A0000060F01285A0000065F73570000062A
+  ldarga.s
+  call UInt64 get_High()
+  ldarga.s
+  call UInt64 get_High()
+  and
+  ldarga.s
+  call UInt64 get_Low()
+  ldarga.s
+  call UInt64 get_Low()
+  and
+  newobj Void .ctor(UInt64, UInt64)
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 op_BitwiseOr(StrengthReduce.UInt128, StrengthReduce.UInt128)
+0F0028590000060F012859000006600F00285A0000060F01285A0000066073570000062A
+  ldarga.s
+  call UInt64 get_High()
+  ldarga.s
+  call UInt64 get_High()
+  or
+  ldarga.s
+  call UInt64 get_Low()
+  ldarga.s
+  call UInt64 get_Low()
+  or
+  newobj Void .ctor(UInt64, UInt64)
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 op_ExclusiveOr(StrengthReduce.UInt128, StrengthReduce.UInt128)
+0F0028590000060F012859000006610F00285A0000060F01285A0000066173570000062A
+  ldarga.s
+  call UInt64 get_High()
+  ldarga.s
+  call UInt64 get_High()
+  xor
+  ldarga.s
+  call UInt64 get_Low()
+  ldarga.s
+  call UInt64 get_Low()
+  xor
+  newobj Void .ctor(UInt64, UInt64)
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 op_OnesComplement(StrengthReduce.UInt128)
+0F002859000006660F00285A0000066673570000062A
+  ldarga.s
+  call UInt64 get_High()
+  not
+  ldarga.s
+  call UInt64 get_Low()
+  not
+  newobj Void .ctor(UInt64, UInt64)
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 op_LeftShift(StrengthReduce.UInt128, Int32)
+020328910000062A
+  ldarg.0
+  ldarg.1
+  call StrengthReduce.UInt128 ShiftLeft128(StrengthReduce.UInt128, Int32)
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 op_RightShift(StrengthReduce.UInt128, Int32)
+020328920000062A
+  ldarg.0
+  ldarg.1
+  call StrengthReduce.UInt128 ShiftRight128(StrengthReduce.UInt128, Int32)
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 op_Addition(StrengthReduce.UInt128, StrengthReduce.UInt128)
+020328970000062A
+  ldarg.0
+  ldarg.1
+  call StrengthReduce.UInt128 Add128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 op_Subtraction(StrengthReduce.UInt128, StrengthReduce.UInt128)
+020328990000062A
+  ldarg.0
+  ldarg.1
+  call StrengthReduce.UInt128 Subtract128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 op_Multiply(StrengthReduce.UInt128, StrengthReduce.UInt128)
+000203289B0000060A120028820000060C1202285B00000616FE010B072C0C007283000070732D00000A7A120028830000060D2B00092A
+  nop
+  ldarg.0
+  ldarg.1
+  call StrengthReduce.UInt256 Multiply128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.0
+  ldloca.s
+  call StrengthReduce.UInt128 get_High()
+  stloc.2
+  ldloca.s
+  call Boolean get_IsZero()
+  ldc.i4.0
+  ceq
+  stloc.1
+  ldloc.1
+  brfalse.s
+  nop
+  ldstr
+  newobj Void .ctor(System.String)
+  throw
+  ldloca.s
+  call StrengthReduce.UInt128 get_Low()
+  stloc.3
+  br.s
+  ldloc.3
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 op_Division(StrengthReduce.UInt128, StrengthReduce.UInt128)
+0203285F0000067B2E00000A2A
+  ldarg.0
+  ldarg.1
+  call System.ValueTuple`2[StrengthReduce.UInt128,StrengthReduce.UInt128] DivRem(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  ldfld
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 op_Modulus(StrengthReduce.UInt128, StrengthReduce.UInt128)
+0203285F0000067B2F00000A2A
+  ldarg.0
+  ldarg.1
+  call System.ValueTuple`2[StrengthReduce.UInt128,StrengthReduce.UInt128] DivRem(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  ldfld
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 BitwiseAnd(StrengthReduce.UInt128, StrengthReduce.UInt128)
+0203286B0000062A
+  ldarg.0
+  ldarg.1
+  call StrengthReduce.UInt128 op_BitwiseAnd(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 BitwiseOr(StrengthReduce.UInt128, StrengthReduce.UInt128)
+0203286C0000062A
+  ldarg.0
+  ldarg.1
+  call StrengthReduce.UInt128 op_BitwiseOr(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 Xor(StrengthReduce.UInt128, StrengthReduce.UInt128)
+0203286D0000062A
+  ldarg.0
+  ldarg.1
+  call StrengthReduce.UInt128 op_ExclusiveOr(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 OnesComplement(StrengthReduce.UInt128)
+02286E0000062A
+  ldarg.0
+  call StrengthReduce.UInt128 op_OnesComplement(StrengthReduce.UInt128)
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 LeftShift(StrengthReduce.UInt128, Int32)
+0203286F0000062A
+  ldarg.0
+  ldarg.1
+  call StrengthReduce.UInt128 op_LeftShift(StrengthReduce.UInt128, Int32)
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 RightShift(StrengthReduce.UInt128, Int32)
+020328700000062A
+  ldarg.0
+  ldarg.1
+  call StrengthReduce.UInt128 op_RightShift(StrengthReduce.UInt128, Int32)
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 Add(StrengthReduce.UInt128, StrengthReduce.UInt128)
+020328710000062A
+  ldarg.0
+  ldarg.1
+  call StrengthReduce.UInt128 op_Addition(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 Subtract(StrengthReduce.UInt128, StrengthReduce.UInt128)
+020328720000062A
+  ldarg.0
+  ldarg.1
+  call StrengthReduce.UInt128 op_Subtraction(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 Multiply(StrengthReduce.UInt128, StrengthReduce.UInt128)
+020328730000062A
+  ldarg.0
+  ldarg.1
+  call StrengthReduce.UInt128 op_Multiply(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 Divide(StrengthReduce.UInt128, StrengthReduce.UInt128)
+020328740000062A
+  ldarg.0
+  ldarg.1
+  call StrengthReduce.UInt128 op_Division(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  ret
+StrengthReduce.UInt128.StrengthReduce.UInt128 Remainder(StrengthReduce.UInt128, StrengthReduce.UInt128)
+020328750000062A
+  ldarg.0
+  ldarg.1
+  call StrengthReduce.UInt128 op_Modulus(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  ret
+StrengthReduce.UInt256.Void .ctor(StrengthReduce.UInt128, StrengthReduce.UInt128)
+0002037D1400000402047D150000042A
+  nop
+  ldarg.0
+  ldarg.1
+  stfld
+  ldarg.0
+  ldarg.2
+  stfld
+  ret
+StrengthReduce.UInt256.StrengthReduce.UInt128 get_High()
+027B140000042A
+  ldarg.0
+  ldfld
+  ret
+StrengthReduce.UInt256.StrengthReduce.UInt128 get_Low()
+027B150000042A
+  ldarg.0
+  ldfld
+  ret
+StrengthReduce.WideMath.Void RequireInitialized(UInt64)
+0002166AFE010A062C0C0072E3000070733000000A7A2A
+  nop
+  ldarg.0
+  ldc.i4.0
+  conv.i8
+  ceq
+  stloc.0
+  ldloc.0
+  brfalse.s
+  nop
+  ldstr
+  newobj Void .ctor(System.String)
+  throw
+  ret
+StrengthReduce.WideMath.Void RequireInitialized(StrengthReduce.UInt128)
+000F00285B0000060A062C0C0072E3000070733000000A7A2A
+  nop
+  ldarga.s
+  call Boolean get_IsZero()
+  stloc.0
+  ldloc.0
+  brfalse.s
+  nop
+  ldstr
+  newobj Void .ctor(System.String)
+  throw
+  ret
+StrengthReduce.WideMath.Void RequireNonzero(UInt64)
+0002166AFE010A062C0C00722B010070733100000A7A2A
+  nop
+  ldarg.0
+  ldc.i4.0
+  conv.i8
+  ceq
+  stloc.0
+  ldloc.0
+  brfalse.s
+  nop
+  ldstr
+  newobj Void .ctor(System.String)
+  throw
+  ret
+StrengthReduce.WideMath.Void RequireNonzero(StrengthReduce.UInt128)
+000F00285B0000060A062C0C00722B010070733100000A7A2A
+  nop
+  ldarga.s
+  call Boolean get_IsZero()
+  stloc.0
+  ldloc.0
+  brfalse.s
+  nop
+  ldstr
+  newobj Void .ctor(System.String)
+  throw
+  ret
+StrengthReduce.WideMath.Byte Narrow8(UInt64)
+000220FF0000006AFE030A062C0C007265010070732D00000A7A02860B2B00072A
+  nop
+  ldarg.0
+  ldc.i4
+  conv.i8
+  cgt.un
+  stloc.0
+  ldloc.0
+  brfalse.s
+  nop
+  ldstr
+  newobj Void .ctor(System.String)
+  throw
+  ldarg.0
+  conv.ovf.u1.un
+  stloc.1
+  br.s
+  ldloc.1
+  ret
+StrengthReduce.WideMath.UInt16 Narrow16(UInt64)
+000220FFFF00006AFE030A062C0C007291010070732D00000A7A02870B2B00072A
+  nop
+  ldarg.0
+  ldc.i4
+  conv.i8
+  cgt.un
+  stloc.0
+  ldloc.0
+  brfalse.s
+  nop
+  ldstr
+  newobj Void .ctor(System.String)
+  throw
+  ldarg.0
+  conv.ovf.u2.un
+  stloc.1
+  br.s
+  ldloc.1
+  ret
+StrengthReduce.WideMath.UInt32 Narrow32(UInt64)
+0002156EFE030A062C0C0072BF010070732D00000A7A02880B2B00072A
+  nop
+  ldarg.0
+  ldc.i4.m1
+  conv.u8
+  cgt.un
+  stloc.0
+  ldloc.0
+  brfalse.s
+  nop
+  ldstr
+  newobj Void .ctor(System.String)
+  throw
+  ldarg.0
+  conv.ovf.u4.un
+  stloc.1
+  br.s
+  ldloc.1
+  ret
+StrengthReduce.WideMath.Boolean IsPowerOfTwo(UInt64)
+022C0C0202176ADB5F166AFE012B01162A
+  ldarg.0
+  brfalse.s
+  ldarg.0
+  ldarg.0
+  ldc.i4.1
+  conv.i8
+  sub.ovf.un
+  and
+  ldc.i4.0
+  conv.i8
+  ceq
+  br.s
+  ldc.i4.0
+  ret
+StrengthReduce.WideMath.Boolean IsPowerOfTwo(StrengthReduce.UInt128)
+0F00285B0000062D1B0202285D0000062899000006286B0000060A1200285B0000062B01162A
+  ldarga.s
+  call Boolean get_IsZero()
+  brtrue.s
+  ldarg.0
+  ldarg.0
+  call StrengthReduce.UInt128 get_One()
+  call StrengthReduce.UInt128 Subtract128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  call StrengthReduce.UInt128 op_BitwiseAnd(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.0
+  ldloca.s
+  call Boolean get_IsZero()
+  br.s
+  ldc.i4.0
+  ret
+StrengthReduce.WideMath.Int32 TrailingZeros(UInt64)
+0002288600000600160A2B0B0002176410000617D60A0002176A5F166AFE010B072DE9060C2B00082A
+  nop
+  ldarg.0
+  call Void RequireNonzero(UInt64)
+  nop
+  ldc.i4.0
+  stloc.0
+  br.s
+  nop
+  ldarg.0
+  ldc.i4.1
+  shr.un
+  starg.s
+  ldloc.0
+  ldc.i4.1
+  add.ovf
+  stloc.0
+  nop
+  ldarg.0
+  ldc.i4.1
+  conv.i8
+  and
+  ldc.i4.0
+  conv.i8
+  ceq
+  stloc.1
+  ldloc.1
+  brtrue.s
+  ldloc.0
+  stloc.2
+  br.s
+  ldloc.2
+  ret
+StrengthReduce.WideMath.Int32 TrailingZeros(StrengthReduce.UInt128)
+00022887000006000F00285A0000062D111F400F002859000006288D000006D62B0C0F00285A000006288D0000060A2B00062A
+  nop
+  ldarg.0
+  call Void RequireNonzero(StrengthReduce.UInt128)
+  nop
+  ldarga.s
+  call UInt64 get_Low()
+  brtrue.s
+  ldc.i4.s
+  ldarga.s
+  call UInt64 get_High()
+  call Int32 TrailingZeros(UInt64)
+  add.ovf
+  br.s
+  ldarga.s
+  call UInt64 get_Low()
+  call Int32 TrailingZeros(UInt64)
+  stloc.0
+  br.s
+  ldloc.0
+  ret
+StrengthReduce.WideMath.UInt64 ShiftRight64(UInt64, Int32)
+000316320A031F40FE0416FE012B01170A062C0C0072ED010070733200000A7A02031F3F5F640B2B00072A
+  nop
+  ldarg.1
+  ldc.i4.0
+  blt.s
+  ldarg.1
+  ldc.i4.s
+  clt
+  ldc.i4.0
+  ceq
+  br.s
+  ldc.i4.1
+  stloc.0
+  ldloc.0
+  brfalse.s
+  nop
+  ldstr
+  newobj Void .ctor(System.String)
+  throw
+  ldarg.0
+  ldarg.1
+  ldc.i4.s
+  and
+  shr.un
+  stloc.1
+  br.s
+  ldloc.1
+  ret
+StrengthReduce.WideMath.UInt64 ShiftLeft64(UInt64, Int32)
+000316320A031F40FE0416FE012B01170A062C0C0072ED010070733200000A7A02031F3F5F620B2B00072A
+  nop
+  ldarg.1
+  ldc.i4.0
+  blt.s
+  ldarg.1
+  ldc.i4.s
+  clt
+  ldc.i4.0
+  ceq
+  br.s
+  ldc.i4.1
+  stloc.0
+  ldloc.0
+  brfalse.s
+  nop
+  ldstr
+  newobj Void .ctor(System.String)
+  throw
+  ldarg.0
+  ldarg.1
+  ldc.i4.s
+  and
+  shl
+  stloc.1
+  br.s
+  ldloc.1
+  ret
+StrengthReduce.WideMath.StrengthReduce.UInt128 ShiftLeft128(StrengthReduce.UInt128, Int32)
+000316320D032080000000FE0416FE012B01170A062C0C0072ED010070733200000A7A0316FE010B072C0500020C2B57031F40FE0416FE010D092C1B000F00285A000006031F40DA2890000006166A73570000060C2B300F002859000006031F3F5F620F00285A0000061F4003DA1F3F5F64600F00285A000006031F3F5F6273570000060C2B00082A
+  nop
+  ldarg.1
+  ldc.i4.0
+  blt.s
+  ldarg.1
+  ldc.i4
+  clt
+  ldc.i4.0
+  ceq
+  br.s
+  ldc.i4.1
+  stloc.0
+  ldloc.0
+  brfalse.s
+  nop
+  ldstr
+  newobj Void .ctor(System.String)
+  throw
+  ldarg.1
+  ldc.i4.0
+  ceq
+  stloc.1
+  ldloc.1
+  brfalse.s
+  nop
+  ldarg.0
+  stloc.2
+  br.s
+  ldarg.1
+  ldc.i4.s
+  clt
+  ldc.i4.0
+  ceq
+  stloc.3
+  ldloc.3
+  brfalse.s
+  nop
+  ldarga.s
+  call UInt64 get_Low()
+  ldarg.1
+  ldc.i4.s
+  sub.ovf
+  call UInt64 ShiftLeft64(UInt64, Int32)
+  ldc.i4.0
+  conv.i8
+  newobj Void .ctor(UInt64, UInt64)
+  stloc.2
+  br.s
+  ldarga.s
+  call UInt64 get_High()
+  ldarg.1
+  ldc.i4.s
+  and
+  shl
+  ldarga.s
+  call UInt64 get_Low()
+  ldc.i4.s
+  ldarg.1
+  sub.ovf
+  ldc.i4.s
+  and
+  shr.un
+  or
+  ldarga.s
+  call UInt64 get_Low()
+  ldarg.1
+  ldc.i4.s
+  and
+  shl
+  newobj Void .ctor(UInt64, UInt64)
+  stloc.2
+  br.s
+  ldloc.2
+  ret
+StrengthReduce.WideMath.StrengthReduce.UInt128 ShiftRight128(StrengthReduce.UInt128, Int32)
+000316320D032080000000FE0416FE012B01170A062C0C0072ED010070733200000A7A0316FE010B072C0500020C2B54031F40FE0416FE010D092C18000F002859000006031F40DA1F3F5F6473580000060C2B300F002859000006031F3F5F640F00285A000006031F3F5F640F0028590000061F4003DA1F3F5F626073570000060C2B00082A
+  nop
+  ldarg.1
+  ldc.i4.0
+  blt.s
+  ldarg.1
+  ldc.i4
+  clt
+  ldc.i4.0
+  ceq
+  br.s
+  ldc.i4.1
+  stloc.0
+  ldloc.0
+  brfalse.s
+  nop
+  ldstr
+  newobj Void .ctor(System.String)
+  throw
+  ldarg.1
+  ldc.i4.0
+  ceq
+  stloc.1
+  ldloc.1
+  brfalse.s
+  nop
+  ldarg.0
+  stloc.2
+  br.s
+  ldarg.1
+  ldc.i4.s
+  clt
+  ldc.i4.0
+  ceq
+  stloc.3
+  ldloc.3
+  brfalse.s
+  nop
+  ldarga.s
+  call UInt64 get_High()
+  ldarg.1
+  ldc.i4.s
+  sub.ovf
+  ldc.i4.s
+  and
+  shr.un
+  newobj Void .ctor(UInt64)
+  stloc.2
+  br.s
+  ldarga.s
+  call UInt64 get_High()
+  ldarg.1
+  ldc.i4.s
+  and
+  shr.un
+  ldarga.s
+  call UInt64 get_Low()
+  ldarg.1
+  ldc.i4.s
+  and
+  shr.un
+  ldarga.s
+  call UInt64 get_High()
+  ldc.i4.s
+  ldarg.1
+  sub.ovf
+  ldc.i4.s
+  and
+  shl
+  or
+  newobj Void .ctor(UInt64, UInt64)
+  stloc.2
+  br.s
+  ldloc.2
+  ret
+StrengthReduce.WideMath.UInt64 Add64(UInt64, UInt64)
+0003156A02DBFE030A062C0C0072F9010070732D00000A7A0203D70B2B00072A
+  nop
+  ldarg.1
+  ldc.i4.m1
+  conv.i8
+  ldarg.0
+  sub.ovf.un
+  cgt.un
+  stloc.0
+  ldloc.0
+  brfalse.s
+  nop
+  ldstr
+  newobj Void .ctor(System.String)
+  throw
+  ldarg.0
+  ldarg.1
+  add.ovf.un
+  stloc.1
+  br.s
+  ldloc.1
+  ret
+StrengthReduce.WideMath.System.ValueTuple`2[System.UInt64,System.UInt64] AddCarry(UInt64, UInt64)
+00156A02DB0A0306FE030B072C11000306DB176ADB176A731B00000A0C2B0D0203D7166A731B00000A0C2B00082A
+  nop
+  ldc.i4.m1
+  conv.i8
+  ldarg.0
+  sub.ovf.un
+  stloc.0
+  ldarg.1
+  ldloc.0
+  cgt.un
+  stloc.1
+  ldloc.1
+  brfalse.s
+  nop
+  ldarg.1
+  ldloc.0
+  sub.ovf.un
+  ldc.i4.1
+  conv.i8
+  sub.ovf.un
+  ldc.i4.1
+  conv.i8
+  newobj Void .ctor(UInt64, UInt64)
+  stloc.2
+  br.s
+  ldarg.0
+  ldarg.1
+  add.ovf.un
+  ldc.i4.0
+  conv.i8
+  newobj Void .ctor(UInt64, UInt64)
+  stloc.2
+  br.s
+  ldloc.2
+  ret
+StrengthReduce.WideMath.UInt64 SubtractWrapping64(UInt64, UInt64)
+0203340B156A0302DBDB176AD72B030203DB2A
+  ldarg.0
+  ldarg.1
+  bge.un.s
+  ldc.i4.m1
+  conv.i8
+  ldarg.1
+  ldarg.0
+  sub.ovf.un
+  sub.ovf.un
+  ldc.i4.1
+  conv.i8
+  add.ovf.un
+  br.s
+  ldarg.0
+  ldarg.1
+  sub.ovf.un
+  ret
+StrengthReduce.WideMath.System.ValueTuple`2[StrengthReduce.UInt128,System.UInt64] AddCarry128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+000F00285A0000060F01285A0000062894000006257B2200000A0A7B2300000A0B0F0028590000060F0128590000062894000006257B2200000A0C7B2300000A0D08072894000006257B2200000A13047B2300000A1305110406735700000609110560733300000A13062B0011062A
+  nop
+  ldarga.s
+  call UInt64 get_Low()
+  ldarga.s
+  call UInt64 get_Low()
+  call System.ValueTuple`2[System.UInt64,System.UInt64] AddCarry(UInt64, UInt64)
+  dup
+  ldfld
+  stloc.0
+  ldfld
+  stloc.1
+  ldarga.s
+  call UInt64 get_High()
+  ldarga.s
+  call UInt64 get_High()
+  call System.ValueTuple`2[System.UInt64,System.UInt64] AddCarry(UInt64, UInt64)
+  dup
+  ldfld
+  stloc.2
+  ldfld
+  stloc.3
+  ldloc.2
+  ldloc.1
+  call System.ValueTuple`2[System.UInt64,System.UInt64] AddCarry(UInt64, UInt64)
+  dup
+  ldfld
+  stloc.s
+  ldfld
+  stloc.s
+  ldloc.s
+  ldloc.0
+  newobj Void .ctor(UInt64, UInt64)
+  ldloc.3
+  ldloc.s
+  or
+  newobj Void .ctor(StrengthReduce.UInt128, UInt64)
+  stloc.s
+  br.s
+  ldloc.s
+  ret
+StrengthReduce.WideMath.StrengthReduce.UInt128 Add128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+0002032896000006257B3400000A0A7B3500000A0B07166AFE030C082C0C00724F020070732D00000A7A060D2B00092A
+  nop
+  ldarg.0
+  ldarg.1
+  call System.ValueTuple`2[StrengthReduce.UInt128,System.UInt64] AddCarry128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  dup
+  ldfld
+  stloc.0
+  ldfld
+  stloc.1
+  ldloc.1
+  ldc.i4.0
+  conv.i8
+  cgt.un
+  stloc.2
+  ldloc.2
+  brfalse.s
+  nop
+  ldstr
+  newobj Void .ctor(System.String)
+  throw
+  ldloc.0
+  stloc.3
+  br.s
+  ldloc.3
+  ret
+StrengthReduce.WideMath.StrengthReduce.UInt128 SubtractWrapping128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+000F00285A0000060F01285A0000063704166A2B02176A0A0F00285A0000060F01285A00000628950000060B0F0028590000060F01285900000628950000060628950000060C080773570000060D2B00092A
+  nop
+  ldarga.s
+  call UInt64 get_Low()
+  ldarga.s
+  call UInt64 get_Low()
+  blt.un.s
+  ldc.i4.0
+  conv.i8
+  br.s
+  ldc.i4.1
+  conv.i8
+  stloc.0
+  ldarga.s
+  call UInt64 get_Low()
+  ldarga.s
+  call UInt64 get_Low()
+  call UInt64 SubtractWrapping64(UInt64, UInt64)
+  stloc.1
+  ldarga.s
+  call UInt64 get_High()
+  ldarga.s
+  call UInt64 get_High()
+  call UInt64 SubtractWrapping64(UInt64, UInt64)
+  ldloc.0
+  call UInt64 SubtractWrapping64(UInt64, UInt64)
+  stloc.2
+  ldloc.2
+  ldloc.1
+  newobj Void .ctor(UInt64, UInt64)
+  stloc.3
+  br.s
+  ldloc.3
+  ret
+StrengthReduce.WideMath.StrengthReduce.UInt128 Subtract128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+00020328670000060A062C0C0072A7020070732D00000A7A020328980000060B2B00072A
+  nop
+  ldarg.0
+  ldarg.1
+  call Boolean op_LessThan(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.0
+  ldloc.0
+  brfalse.s
+  nop
+  ldstr
+  newobj Void .ctor(System.String)
+  throw
+  ldarg.0
+  ldarg.1
+  call StrengthReduce.UInt128 SubtractWrapping128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.1
+  br.s
+  ldloc.1
+  ret
+StrengthReduce.WideMath.StrengthReduce.UInt128 Multiply64(UInt64, UInt64)
+0002156E5F0A021F20640B03156E5F0C031F20640D0608D913040708D911041F20642893000006130511051F206413060609D91105156E5F2893000006130511060709D9289300000611051F206428930000061306110611051F20621104156E5F60735700000613072B0011072A
+  nop
+  ldarg.0
+  ldc.i4.m1
+  conv.u8
+  and
+  stloc.0
+  ldarg.0
+  ldc.i4.s
+  shr.un
+  stloc.1
+  ldarg.1
+  ldc.i4.m1
+  conv.u8
+  and
+  stloc.2
+  ldarg.1
+  ldc.i4.s
+  shr.un
+  stloc.3
+  ldloc.0
+  ldloc.2
+  mul.ovf.un
+  stloc.s
+  ldloc.1
+  ldloc.2
+  mul.ovf.un
+  ldloc.s
+  ldc.i4.s
+  shr.un
+  call UInt64 Add64(UInt64, UInt64)
+  stloc.s
+  ldloc.s
+  ldc.i4.s
+  shr.un
+  stloc.s
+  ldloc.0
+  ldloc.3
+  mul.ovf.un
+  ldloc.s
+  ldc.i4.m1
+  conv.u8
+  and
+  call UInt64 Add64(UInt64, UInt64)
+  stloc.s
+  ldloc.s
+  ldloc.1
+  ldloc.3
+  mul.ovf.un
+  call UInt64 Add64(UInt64, UInt64)
+  ldloc.s
+  ldc.i4.s
+  shr.un
+  call UInt64 Add64(UInt64, UInt64)
+  stloc.s
+  ldloc.s
+  ldloc.s
+  ldc.i4.s
+  shl
+  ldloc.s
+  ldc.i4.m1
+  conv.u8
+  and
+  or
+  newobj Void .ctor(UInt64, UInt64)
+  stloc.s
+  br.s
+  ldloc.s
+  ret
+StrengthReduce.WideMath.StrengthReduce.UInt256 Multiply128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+000F00285A0000060F01285A000006289A0000060A0F00285A0000060F012859000006289A0000060B0F0028590000060F01285A000006289A0000060C0F0028590000060F012859000006289A0000060D120028590000061201285A0000062894000006257B2200000A13047B2300000A130511041202285A0000062894000006257B2200000A13067B2300000A130712012859000006120228590000062894000006257B2200000A13087B2300000A130911081203285A0000062894000006257B2200000A130A7B2300000A130B110A11051107D72894000006257B2200000A130C7B2300000A130D120328590000061109110BD7110DD72893000006130E110E110C735700000611061200285A00000673570000067381000006130F2B00110F2A
+  nop
+  ldarga.s
+  call UInt64 get_Low()
+  ldarga.s
+  call UInt64 get_Low()
+  call StrengthReduce.UInt128 Multiply64(UInt64, UInt64)
+  stloc.0
+  ldarga.s
+  call UInt64 get_Low()
+  ldarga.s
+  call UInt64 get_High()
+  call StrengthReduce.UInt128 Multiply64(UInt64, UInt64)
+  stloc.1
+  ldarga.s
+  call UInt64 get_High()
+  ldarga.s
+  call UInt64 get_Low()
+  call StrengthReduce.UInt128 Multiply64(UInt64, UInt64)
+  stloc.2
+  ldarga.s
+  call UInt64 get_High()
+  ldarga.s
+  call UInt64 get_High()
+  call StrengthReduce.UInt128 Multiply64(UInt64, UInt64)
+  stloc.3
+  ldloca.s
+  call UInt64 get_High()
+  ldloca.s
+  call UInt64 get_Low()
+  call System.ValueTuple`2[System.UInt64,System.UInt64] AddCarry(UInt64, UInt64)
+  dup
+  ldfld
+  stloc.s
+  ldfld
+  stloc.s
+  ldloc.s
+  ldloca.s
+  call UInt64 get_Low()
+  call System.ValueTuple`2[System.UInt64,System.UInt64] AddCarry(UInt64, UInt64)
+  dup
+  ldfld
+  stloc.s
+  ldfld
+  stloc.s
+  ldloca.s
+  call UInt64 get_High()
+  ldloca.s
+  call UInt64 get_High()
+  call System.ValueTuple`2[System.UInt64,System.UInt64] AddCarry(UInt64, UInt64)
+  dup
+  ldfld
+  stloc.s
+  ldfld
+  stloc.s
+  ldloc.s
+  ldloca.s
+  call UInt64 get_Low()
+  call System.ValueTuple`2[System.UInt64,System.UInt64] AddCarry(UInt64, UInt64)
+  dup
+  ldfld
+  stloc.s
+  ldfld
+  stloc.s
+  ldloc.s
+  ldloc.s
+  ldloc.s
+  add.ovf.un
+  call System.ValueTuple`2[System.UInt64,System.UInt64] AddCarry(UInt64, UInt64)
+  dup
+  ldfld
+  stloc.s
+  ldfld
+  stloc.s
+  ldloca.s
+  call UInt64 get_High()
+  ldloc.s
+  ldloc.s
+  add.ovf.un
+  ldloc.s
+  add.ovf.un
+  call UInt64 Add64(UInt64, UInt64)
+  stloc.s
+  ldloc.s
+  ldloc.s
+  newobj Void .ctor(UInt64, UInt64)
+  ldloc.s
+  ldloca.s
+  call UInt64 get_Low()
+  newobj Void .ctor(UInt64, UInt64)
+  newobj Void .ctor(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.s
+  br.s
+  ldloc.s
+  ret
+StrengthReduce.WideMath.StrengthReduce.UInt128 MultiplyUpper256(StrengthReduce.UInt128, StrengthReduce.UInt128, StrengthReduce.UInt128)
+000304289B0000060A0204289B0000060B120028820000061201288300000628960000067B3500000A0C1201288200000608735800000628970000060D2B00092A
+  nop
+  ldarg.1
+  ldarg.2
+  call StrengthReduce.UInt256 Multiply128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.0
+  ldarg.0
+  ldarg.2
+  call StrengthReduce.UInt256 Multiply128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.1
+  ldloca.s
+  call StrengthReduce.UInt128 get_High()
+  ldloca.s
+  call StrengthReduce.UInt128 get_Low()
+  call System.ValueTuple`2[StrengthReduce.UInt128,System.UInt64] AddCarry128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  ldfld
+  stloc.2
+  ldloca.s
+  call StrengthReduce.UInt128 get_High()
+  ldloc.2
+  newobj Void .ctor(UInt64)
+  call StrengthReduce.UInt128 Add128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.3
+  br.s
+  ldloc.3
+  ret
+StrengthReduce.WideMath.StrengthReduce.UInt128 DivideMax128By64(UInt64)
+0002288600000600166A0A166A0B166A0C1F7F0D2B6200061F3F64166AFE031304061762176A600A11042D090602FE0516FE012B0117130511052C3700060228950000060A091F40FE0416FE01130611062C120007176A091F40DA2890000006600B002B0D0008176A092890000006600C0000000917DA0D0916FE0416FE01130711072D910708735700000613082B0011082A
+  nop
+  ldarg.0
+  call Void RequireNonzero(UInt64)
+  nop
+  ldc.i4.0
+  conv.i8
+  stloc.0
+  ldc.i4.0
+  conv.i8
+  stloc.1
+  ldc.i4.0
+  conv.i8
+  stloc.2
+  ldc.i4.s
+  stloc.3
+  br.s
+  nop
+  ldloc.0
+  ldc.i4.s
+  shr.un
+  ldc.i4.0
+  conv.i8
+  cgt.un
+  stloc.s
+  ldloc.0
+  ldc.i4.1
+  shl
+  ldc.i4.1
+  conv.i8
+  or
+  stloc.0
+  ldloc.s
+  brtrue.s
+  ldloc.0
+  ldarg.0
+  clt.un
+  ldc.i4.0
+  ceq
+  br.s
+  ldc.i4.1
+  stloc.s
+  ldloc.s
+  brfalse.s
+  nop
+  ldloc.0
+  ldarg.0
+  call UInt64 SubtractWrapping64(UInt64, UInt64)
+  stloc.0
+  ldloc.3
+  ldc.i4.s
+  clt
+  ldc.i4.0
+  ceq
+  stloc.s
+  ldloc.s
+  brfalse.s
+  nop
+  ldloc.1
+  ldc.i4.1
+  conv.i8
+  ldloc.3
+  ldc.i4.s
+  sub.ovf
+  call UInt64 ShiftLeft64(UInt64, Int32)
+  or
+  stloc.1
+  nop
+  br.s
+  nop
+  ldloc.2
+  ldc.i4.1
+  conv.i8
+  ldloc.3
+  call UInt64 ShiftLeft64(UInt64, Int32)
+  or
+  stloc.2
+  nop
+  nop
+  nop
+  ldloc.3
+  ldc.i4.1
+  sub.ovf
+  stloc.3
+  ldloc.3
+  ldc.i4.0
+  clt
+  ldc.i4.0
+  ceq
+  stloc.s
+  ldloc.s
+  brtrue.s
+  ldloc.1
+  ldloc.2
+  newobj Void .ctor(UInt64, UInt64)
+  stloc.s
+  br.s
+  ldloc.s
+  ret
+StrengthReduce.WideMath.StrengthReduce.UInt256 DivideMax256By128(StrengthReduce.UInt128)
+0002288700000600285C0000060A166A0B166A0C166A0D166A130420FF000000130538CD00000000120028590000061F3F64166AFE03130606172891000006285D000006286C0000060A11062D090602286A0000062B011713071107398C00000000060228980000060A110520C0000000FE0416FE01130811082C18001104176A110520C0000000DA2890000006601304002B5811052080000000FE0416FE01130911092C160009176A11052080000000DA2890000006600D002B3011051F40FE0416FE01130A110A2C130008176A11051F40DA2890000006600C002B0E0007176A11052890000006600B000000110517DA1305110516FE0416FE01130B110B3A22FFFFFF1104097357000006080773570000067381000006130C2B00110C2A
+  nop
+  ldarg.0
+  call Void RequireNonzero(StrengthReduce.UInt128)
+  nop
+  call StrengthReduce.UInt128 get_Zero()
+  stloc.0
+  ldc.i4.0
+  conv.i8
+  stloc.1
+  ldc.i4.0
+  conv.i8
+  stloc.2
+  ldc.i4.0
+  conv.i8
+  stloc.3
+  ldc.i4.0
+  conv.i8
+  stloc.s
+  ldc.i4
+  stloc.s
+  br
+  nop
+  ldloca.s
+  call UInt64 get_High()
+  ldc.i4.s
+  shr.un
+  ldc.i4.0
+  conv.i8
+  cgt.un
+  stloc.s
+  ldloc.0
+  ldc.i4.1
+  call StrengthReduce.UInt128 ShiftLeft128(StrengthReduce.UInt128, Int32)
+  call StrengthReduce.UInt128 get_One()
+  call StrengthReduce.UInt128 op_BitwiseOr(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.0
+  ldloc.s
+  brtrue.s
+  ldloc.0
+  ldarg.0
+  call Boolean op_GreaterThanOrEqual(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  br.s
+  ldc.i4.1
+  stloc.s
+  ldloc.s
+  brfalse
+  nop
+  ldloc.0
+  ldarg.0
+  call StrengthReduce.UInt128 SubtractWrapping128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.0
+  ldloc.s
+  ldc.i4
+  clt
+  ldc.i4.0
+  ceq
+  stloc.s
+  ldloc.s
+  brfalse.s
+  nop
+  ldloc.s
+  ldc.i4.1
+  conv.i8
+  ldloc.s
+  ldc.i4
+  sub.ovf
+  call UInt64 ShiftLeft64(UInt64, Int32)
+  or
+  stloc.s
+  nop
+  br.s
+  ldloc.s
+  ldc.i4
+  clt
+  ldc.i4.0
+  ceq
+  stloc.s
+  ldloc.s
+  brfalse.s
+  nop
+  ldloc.3
+  ldc.i4.1
+  conv.i8
+  ldloc.s
+  ldc.i4
+  sub.ovf
+  call UInt64 ShiftLeft64(UInt64, Int32)
+  or
+  stloc.3
+  nop
+  br.s
+  ldloc.s
+  ldc.i4.s
+  clt
+  ldc.i4.0
+  ceq
+  stloc.s
+  ldloc.s
+  brfalse.s
+  nop
+  ldloc.2
+  ldc.i4.1
+  conv.i8
+  ldloc.s
+  ldc.i4.s
+  sub.ovf
+  call UInt64 ShiftLeft64(UInt64, Int32)
+  or
+  stloc.2
+  nop
+  br.s
+  nop
+  ldloc.1
+  ldc.i4.1
+  conv.i8
+  ldloc.s
+  call UInt64 ShiftLeft64(UInt64, Int32)
+  or
+  stloc.1
+  nop
+  nop
+  nop
+  ldloc.s
+  ldc.i4.1
+  sub.ovf
+  stloc.s
+  ldloc.s
+  ldc.i4.0
+  clt
+  ldc.i4.0
+  ceq
+  stloc.s
+  ldloc.s
+  brtrue
+  ldloc.s
+  ldloc.3
+  newobj Void .ctor(UInt64, UInt64)
+  ldloc.2
+  ldloc.1
+  newobj Void .ctor(UInt64, UInt64)
+  newobj Void .ctor(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.s
+  br.s
+  ldloc.s
+  ret
+StrengthReduce.WideMath.StrengthReduce.UInt256 Increment256(StrengthReduce.UInt256)
+000F002883000006285D0000062896000006257B3400000A0A7B3500000A0B0F00288200000607735800000628970000060673810000060C2B00082A
+  nop
+  ldarga.s
+  call StrengthReduce.UInt128 get_Low()
+  call StrengthReduce.UInt128 get_One()
+  call System.ValueTuple`2[StrengthReduce.UInt128,System.UInt64] AddCarry128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  dup
+  ldfld
+  stloc.0
+  ldfld
+  stloc.1
+  ldarga.s
+  call StrengthReduce.UInt128 get_High()
+  ldloc.1
+  newobj Void .ctor(UInt64)
+  call StrengthReduce.UInt128 Add128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  ldloc.0
+  newobj Void .ctor(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.2
+  br.s
+  ldloc.2
+  ret
+StrengthReduce.WideMath.System.ValueTuple`2[StrengthReduce.UInt128,StrengthReduce.UInt128] DivRem128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+0003288700000600285C0000060A285C0000060B1F7F0C389C00000000120128590000061F3F64166AFE030D081F402F0F0F00285A00000608288F0000062B100F002859000006081F40DA288F0000061304071728910000061104176A5F7358000006286C0000060B092D090703286A0000062B0117130511052C3700070328980000060B06081F402F0F176A08289000000673580000062B12176A081F40DA2890000006166A7357000006286C0000060A00000817DA0C0816FE0416FE01130611063A54FFFFFF0607731300000A13072B0011072A
+  nop
+  ldarg.1
+  call Void RequireNonzero(StrengthReduce.UInt128)
+  nop
+  call StrengthReduce.UInt128 get_Zero()
+  stloc.0
+  call StrengthReduce.UInt128 get_Zero()
+  stloc.1
+  ldc.i4.s
+  stloc.2
+  br
+  nop
+  ldloca.s
+  call UInt64 get_High()
+  ldc.i4.s
+  shr.un
+  ldc.i4.0
+  conv.i8
+  cgt.un
+  stloc.3
+  ldloc.2
+  ldc.i4.s
+  bge.s
+  ldarga.s
+  call UInt64 get_Low()
+  ldloc.2
+  call UInt64 ShiftRight64(UInt64, Int32)
+  br.s
+  ldarga.s
+  call UInt64 get_High()
+  ldloc.2
+  ldc.i4.s
+  sub.ovf
+  call UInt64 ShiftRight64(UInt64, Int32)
+  stloc.s
+  ldloc.1
+  ldc.i4.1
+  call StrengthReduce.UInt128 ShiftLeft128(StrengthReduce.UInt128, Int32)
+  ldloc.s
+  ldc.i4.1
+  conv.i8
+  and
+  newobj Void .ctor(UInt64)
+  call StrengthReduce.UInt128 op_BitwiseOr(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.1
+  ldloc.3
+  brtrue.s
+  ldloc.1
+  ldarg.1
+  call Boolean op_GreaterThanOrEqual(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  br.s
+  ldc.i4.1
+  stloc.s
+  ldloc.s
+  brfalse.s
+  nop
+  ldloc.1
+  ldarg.1
+  call StrengthReduce.UInt128 SubtractWrapping128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.1
+  ldloc.0
+  ldloc.2
+  ldc.i4.s
+  bge.s
+  ldc.i4.1
+  conv.i8
+  ldloc.2
+  call UInt64 ShiftLeft64(UInt64, Int32)
+  newobj Void .ctor(UInt64)
+  br.s
+  ldc.i4.1
+  conv.i8
+  ldloc.2
+  ldc.i4.s
+  sub.ovf
+  call UInt64 ShiftLeft64(UInt64, Int32)
+  ldc.i4.0
+  conv.i8
+  newobj Void .ctor(UInt64, UInt64)
+  call StrengthReduce.UInt128 op_BitwiseOr(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.0
+  nop
+  nop
+  ldloc.2
+  ldc.i4.1
+  sub.ovf
+  stloc.2
+  ldloc.2
+  ldc.i4.0
+  clt
+  ldc.i4.0
+  ceq
+  stloc.s
+  ldloc.s
+  brtrue
+  ldloc.0
+  ldloc.1
+  newobj Void .ctor(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.s
+  br.s
+  ldloc.s
+  ret
+StrengthReduce.WideMath.UInt64 Remainder64(UInt64, UInt64, UInt64)
+000304289A0000060A120028590000062D0C1200285A00000602FE032B01170B072C0C0072FD020070732D00000A7A021200285A000006DB0C2B00082A
+  nop
+  ldarg.1
+  ldarg.2
+  call StrengthReduce.UInt128 Multiply64(UInt64, UInt64)
+  stloc.0
+  ldloca.s
+  call UInt64 get_High()
+  brtrue.s
+  ldloca.s
+  call UInt64 get_Low()
+  ldarg.0
+  cgt.un
+  br.s
+  ldc.i4.1
+  stloc.1
+  ldloc.1
+  brfalse.s
+  nop
+  ldstr
+  newobj Void .ctor(System.String)
+  throw
+  ldarg.0
+  ldloca.s
+  call UInt64 get_Low()
+  sub.ovf.un
+  stloc.2
+  br.s
+  ldloc.2
+  ret
+StrengthReduce.WideMath.StrengthReduce.UInt128 Remainder128(StrengthReduce.UInt128, StrengthReduce.UInt128, StrengthReduce.UInt128)
+000304289B0000060A120028820000060C1202285B0000062C0F120028830000060228680000062B01170B072C0C0072FD020070732D00000A7A021200288300000628990000060D2B00092A
+  nop
+  ldarg.1
+  ldarg.2
+  call StrengthReduce.UInt256 Multiply128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.0
+  ldloca.s
+  call StrengthReduce.UInt128 get_High()
+  stloc.2
+  ldloca.s
+  call Boolean get_IsZero()
+  brfalse.s
+  ldloca.s
+  call StrengthReduce.UInt128 get_Low()
+  ldarg.0
+  call Boolean op_GreaterThan(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  br.s
+  ldc.i4.1
+  stloc.1
+  ldloc.1
+  brfalse.s
+  nop
+  ldstr
+  newobj Void .ctor(System.String)
+  throw
+  ldarg.0
+  ldloca.s
+  call StrengthReduce.UInt128 get_Low()
+  call StrengthReduce.UInt128 Subtract128(StrengthReduce.UInt128, StrengthReduce.UInt128)
+  stloc.3
+  br.s
+  ldloc.3
+  ret

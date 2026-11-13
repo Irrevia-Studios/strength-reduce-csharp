@@ -1,0 +1,11 @@
+  Determining projects to restore...
+  Restored /workspace/strength-reduce-csharp/tests~/UnitySample/UnitySample.csproj (in 91 ms).
+  Restored /workspace/strength-reduce-csharp/tests~/ArithmeticChecks.csproj (in 101 ms).
+  UnitySample -> /workspace/strength-reduce-csharp/builds/verification/release-checked-net10.0/runner/bin/UnitySample/release/UnitySampleChecks.dll
+  ArithmeticChecks -> /workspace/strength-reduce-csharp/builds/verification/release-checked-net10.0/runner/bin/ArithmeticChecks/release/ArithmeticChecks.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:05.24

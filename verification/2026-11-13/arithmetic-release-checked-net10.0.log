@@ -1,0 +1,8 @@
+PASS exhaustive u8 pairs=65280
+PASS all u16 divisors with boundaries and all numerators for ten divisors
+PASS power boundaries, maxima, and deterministic random vectors
+PASS portable carry, borrow, product, shift, and overflow oracle
+PASS concurrent immutable copies and zero-allocation hot loop
+PASS Rust differential vectors=242772
+PASS IL methods=162 guarded_public_entries=48
+PASS cases=1713683 assertions=11614717 pointer_bits=64
