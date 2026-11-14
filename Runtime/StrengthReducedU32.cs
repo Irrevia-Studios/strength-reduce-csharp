@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // C# rewrite of strength_reduce 0.2.4; see COPYRIGHT and docs/PORTING.md.
+using System.Runtime.CompilerServices;
+
 namespace StrengthReduce
 {
     /// <summary>Caches a nonzero unsigned divisor for repeated division and remainder.</summary>
@@ -30,6 +32,7 @@ namespace StrengthReduce
         }
 
         /// <summary>Returns the truncated unsigned quotient after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public uint Divide(uint numerator)
         {
             WideMath.RequireInitialized(_divisor);
@@ -60,6 +63,7 @@ namespace StrengthReduce
         public static (uint Quotient, uint Remainder) DivRem(uint numerator, StrengthReducedU32 divisor)
             => divisor.DivRem(numerator);
         /// <summary>Returns the truncated unsigned quotient after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static uint operator /(uint numerator, StrengthReducedU32 divisor) => divisor.Divide(numerator);
         /// <summary>Returns the unsigned remainder after validating initialization.</summary>
         public static uint operator %(uint numerator, StrengthReducedU32 divisor) => divisor.Remainder(numerator);

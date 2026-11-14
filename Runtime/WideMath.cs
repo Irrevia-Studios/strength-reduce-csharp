@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // C# rewrite of strength_reduce widened arithmetic; see docs/PORTING.md.
 using System;
+using System.Runtime.CompilerServices;
 
 namespace StrengthReduce
 {
@@ -20,11 +21,12 @@ namespace StrengthReduce
     {
         private const ulong Mask32 = uint.MaxValue;
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static void RequireInitialized(ulong divisor)
         {
             if (divisor == 0)
             {
-                throw new InvalidOperationException("The divisor value is uninitialized.");
+                ThrowUninitialized();
             }
         }
 
@@ -64,9 +66,10 @@ namespace StrengthReduce
             return (ushort)value;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static uint Narrow32(ulong value)
         {
-            if (value > uint.MaxValue) { throw new OverflowException("Value exceeds 32 bits."); }
+            if (value > uint.MaxValue) { ThrowNarrow32Overflow(); }
             return (uint)value;
         }
 
@@ -93,9 +96,10 @@ namespace StrengthReduce
             return value.Low != 0 ? TrailingZeros(value.Low) : 64 + TrailingZeros(value.High);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static ulong ShiftRight64(ulong value, int count)
         {
-            if (count < 0 || count >= 64) { throw new ArgumentOutOfRangeException(nameof(count)); }
+            if (count < 0 || count >= 64) { ThrowShiftCountOutOfRange(count); }
             return value >> count;
         }
 
@@ -121,14 +125,39 @@ namespace StrengthReduce
             return new UInt128(value.High >> count, (value.Low >> count) | (value.High << (64 - count)));
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static ulong Add64(ulong left, ulong right)
         {
             if (right > ulong.MaxValue - left)
             {
-                throw new OverflowException("The unsigned 64-bit sum exceeds its range.");
+                ThrowAdd64Overflow();
             }
 
             return left + right;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ThrowUninitialized()
+        {
+            throw new InvalidOperationException("The divisor value is uninitialized.");
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ThrowNarrow32Overflow()
+        {
+            throw new OverflowException("Value exceeds 32 bits.");
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ThrowShiftCountOutOfRange(int count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(count));
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ThrowAdd64Overflow()
+        {
+            throw new OverflowException("The unsigned 64-bit sum exceeds its range.");
         }
 
         private static (ulong Value, ulong Carry) AddCarry(ulong left, ulong right)
