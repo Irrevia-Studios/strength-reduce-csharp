@@ -34,14 +34,22 @@ No unsafe, aliasing annotation, native call, reinterpretation, or intrinsic is
 needed. Bounded restoring division changes setup strategy while retaining the
 same reciprocal value; it is not a measured performance improvement.
 
-The U32 division method and division operator request inlining. The shared
-initialized-state, 32-bit narrowing, 64-bit addition, and 64-bit right-shift
-guards also request inlining. Their validation predicates remain at the point
-of use, while exception construction resides in separate non-inlined helpers.
-This keeps exception construction outside the arithmetic body without changing
-the accepted inputs, exception types, messages, or invalid-shift parameter name.
+Every cached divisor type requests inlining for initialized-state queries,
+getters, division, remainder, combined operations, and the corresponding
+operators. Small portable arithmetic and representation helpers also request
+inlining. Bounded general-division and reciprocal-setup loops remain ordinary
+methods. Validation predicates remain at the point of use, while exception
+construction resides in separate non-inlined helpers. Accepted inputs, exception
+types, messages, invalid-shift parameter names, and immutable layouts are unchanged.
+
+Carry results and quotient/remainder tuples use direct field assignment instead
+of tuple-literal construction. Their types, element names, and values are unchanged.
+This avoids generic tuple constructor calls in generated native arithmetic without
+introducing pointers, layout reinterpretation, or aliasing assumptions.
+
 Inlining remains a backend decision; these annotations do not guarantee a
-particular instruction sequence or performance result.
+particular instruction sequence or performance result. The native-size API retains
+its portable UIntPtr conversions and explicit supported-width checks.
 
 Debug and production evidence are separate. Passing a .NET desktop oracle does
 not establish Unity or IL2CPP execution. The backend matrix and actual available

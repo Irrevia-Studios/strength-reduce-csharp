@@ -2,9 +2,12 @@
 
 ## Unreleased
 
-U32 division and its shared validation helpers request inlining. Exception
-construction uses separate non-inlined helpers while preserving all validation
-predicates and exception contracts.
+All cached divisor widths request inlining for their consuming operations and
+shared arithmetic helpers. Exception construction uses separate non-inlined
+helpers while preserving all validation predicates and exception contracts.
+Carry and quotient/remainder tuples use direct field assignment with unchanged
+public types and values. Code-generation checks cover division and remainder
+for every width.
 
 ## 0.1.0
 

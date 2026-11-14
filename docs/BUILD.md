@@ -36,6 +36,8 @@ The verifier runs owned C# formatting in folder mode, owned Rust formatting,
 both ordinary and optimized-Python evidence rejection tests, six compiled/runtime
 profiles, two Rust overflow modes, IL inspection, JIT and Rust code generation,
 review-tool validator tests, source import inventory, and provenance checks.
+The JIT record requires division and remainder probes for every divisor width,
+as well as the explicit shift-range probe; missing probe output fails verification.
 The Unity sample is compiled and exercised against a minimal desktop API model;
 that check does not execute the Unity engine.
 
