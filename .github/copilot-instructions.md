@@ -8,3 +8,5 @@ dependency implementations and preserve original notices, complete subtree
 history, maintained patches, and provenance. Use the offline build and full
 verification matrix. Record tested backends and actual unvalidated paths.
 Sign and sign off project-authored commits with the configured Git identity.
+Maintain the latest stable Unity release and latest LTS branch as specified in
+docs/UNITY.md; older branches and preview releases are outside the target matrix.

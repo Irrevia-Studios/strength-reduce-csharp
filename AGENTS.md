@@ -27,6 +27,9 @@ Inspect the working tree and preserve unrelated edits. Validate review claims
 against source and reproducible evidence. Keep public declarations, documentation,
 Unity packaging, and both target-framework builds consistent. Performance claims
 require a stated workload, measured backend, configuration, and results.
+Maintain compatibility with the latest stable Unity release and the latest LTS
+branch only. Follow docs/UNITY.md when advancing those baselines; older branches
+and preview releases are outside the maintained target matrix.
 
 Do not introduce unsafe code for performance, unchecked indexing, pointers,
 native calls, layout reinterpretation, intrinsics, aliasing assumptions, or

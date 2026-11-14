@@ -8,3 +8,5 @@ combined operations, and native-size dispatch together. Require explicit guards
 independent of managed-runtime instrumentation. Preserve upstream notices,
 complete source history, maintained patches, and byte-exact provenance.
 Distinguish desktop evidence from Unity and IL2CPP execution.
+Review compatibility against the latest stable Unity release and latest LTS
+branch in docs/UNITY.md; older branches and previews are outside the target matrix.
