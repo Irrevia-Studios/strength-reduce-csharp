@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "displayName": "Strength Reduce C#",
   "description": "Independent C# rewrite of the Rust strength_reduce crate for repeated unsigned division. No upstream affiliation or endorsement.",
-  "unity": "2022.3",
+  "unity": "6000.3",
   "license": "MIT OR Apache-2.0",
   "documentationUrl": "https://github.com/Irrevia-Studios/strength-reduce-csharp/blob/master/docs/UNITY.md",
   "changelogUrl": "https://github.com/Irrevia-Studios/strength-reduce-csharp/blob/master/CHANGELOG.md",

@@ -41,7 +41,9 @@ getters, division, remainder, combined operations, and the corresponding
 operators. Small portable arithmetic and representation helpers also request
 inlining. Bounded general-division and reciprocal-setup loops remain ordinary
 methods. Validation predicates remain at the point of use, while exception
-construction resides in separate non-inlined helpers. Accepted inputs, exception
+construction resides in separate non-inlined helpers. Initialization guards
+throw the constructed exception at the guard itself so the failure path is
+explicitly non-returning in generated code. Accepted inputs, exception
 types, messages, and invalid-shift parameter names are unchanged. Divisor state
 remains immutable; its private cached representation can change.
 
@@ -54,7 +56,7 @@ Inlining remains a backend decision; these annotations do not guarantee a
 particular instruction sequence or performance result. The native-size API retains
 its public UIntPtr signatures and explicit supported-width checks. C# 9 native-sized
 integer conversions lower to numeric IL conversions without a UIntPtr method call.
-Unity 2022.3 supports the required language version; the .NET Standard 2.1 API
+The maintained Unity 6 stable and LTS branches support the required language version; the .NET Standard 2.1 API
 surface and unsafe-code prohibition remain unchanged.
 
 Debug and production evidence are separate. Passing a .NET desktop oracle does
@@ -88,3 +90,10 @@ an integer quotient boundary. Powers of two retain their validated shift path.
 This schedule changes the internal representation from the preserved Rust source,
 while retaining the same unsigned division and remainder contract. It requires no
 new runtime dependency, architecture-specific operation, or native library.
+
+Native-size instances cache the process width only after validating it in the
+constructor. Every consuming operation validates the cached width. The default
+zero-width state still rejects consumption, and the cold error path checks the
+actual process width to preserve unsupported-platform rejection. No mutable
+static width cache is used. U128 multiplication can return only its upper half
+when the division kernel needs no lower-half result.

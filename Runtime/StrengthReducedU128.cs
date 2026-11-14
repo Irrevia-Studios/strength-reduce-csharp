@@ -50,7 +50,7 @@ namespace StrengthReduce
         {
             WideMath.RequireInitialized(_divisor);
             if (_multiplier.IsZero) { return WideMath.ShiftRight128(numerator, _shift); }
-            UInt128 quotient = WideMath.Multiply128(numerator, _multiplier).High;
+            UInt128 quotient = WideMath.MultiplyHigh128(numerator, _multiplier);
             if (_add) { quotient = WideMath.Average128(numerator, quotient); }
             return WideMath.ShiftRight128(quotient, _shift);
         }

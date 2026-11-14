@@ -27,7 +27,7 @@ namespace StrengthReduce
         {
             if (divisor == 0)
             {
-                ThrowUninitialized();
+                throw CreateUninitializedException();
             }
         }
 
@@ -36,7 +36,7 @@ namespace StrengthReduce
         {
             if (divisor.IsZero)
             {
-                ThrowUninitialized();
+                throw CreateUninitializedException();
             }
         }
 
@@ -148,9 +148,9 @@ namespace StrengthReduce
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        private static void ThrowUninitialized()
+        internal static InvalidOperationException CreateUninitializedException()
         {
-            throw new InvalidOperationException("The divisor value is uninitialized.");
+            return new InvalidOperationException("The divisor value is uninitialized.");
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -299,13 +299,19 @@ namespace StrengthReduce
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static UInt128 MultiplyUpper256(UInt128 multiplierHigh, UInt128 multiplierLow, UInt128 value)
+        internal static UInt128 MultiplyHigh128(UInt128 left, UInt128 right)
         {
-            UInt256 low = Multiply128(multiplierLow, value);
-            UInt256 high = Multiply128(multiplierHigh, value);
-            // The low product contributes only its carry into the top 128 bits.
-            (UInt128 _, ulong carry) = AddCarry128(low.High, high.Low);
-            return Add128(high.High, new UInt128(carry));
+            ulong p00High = Multiply64(left.Low, right.Low).High;
+            UInt128 p01 = Multiply64(left.Low, right.High);
+            UInt128 p10 = Multiply64(left.High, right.Low);
+            UInt128 p11 = Multiply64(left.High, right.High);
+            (ulong middle1, ulong c1) = AddCarry(p00High, p01.Low);
+            (ulong _, ulong c2) = AddCarry(middle1, p10.Low);
+            (ulong middle2, ulong c3) = AddCarry(p01.High, p10.High);
+            (ulong middle3, ulong c4) = AddCarry(middle2, p11.Low);
+            (ulong limb2, ulong c5) = AddCarry(middle3, c1 + c2);
+            ulong limb3 = Add64(p11.High, c3 + c4 + c5);
+            return new UInt128(limb3, limb2);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -425,60 +431,6 @@ namespace StrengthReduce
             result.Quotient = quotient;
             result.Remainder = remainder;
             return result;
-        }
-
-        internal static UInt128 DivideMax128By64(ulong divisor)
-        {
-            RequireNonzero(divisor);
-            ulong remainder = 0;
-            ulong high = 0;
-            ulong low = 0;
-            for (int bit = 127; bit >= 0; bit--)
-            {
-                bool carry = (remainder >> 63) != 0;
-                remainder = (remainder << 1) | 1;
-                if (carry || remainder >= divisor)
-                {
-                    remainder = SubtractWrapping64(remainder, divisor);
-                    if (bit >= 64) { high |= ShiftLeft64(1, bit - 64); }
-                    else { low |= ShiftLeft64(1, bit); }
-                }
-            }
-
-            return new UInt128(high, low);
-        }
-
-        internal static UInt256 DivideMax256By128(UInt128 divisor)
-        {
-            RequireNonzero(divisor);
-            UInt128 remainder = UInt128.Zero;
-            ulong limb0 = 0;
-            ulong limb1 = 0;
-            ulong limb2 = 0;
-            ulong limb3 = 0;
-            for (int bit = 255; bit >= 0; bit--)
-            {
-                bool carry = (remainder.High >> 63) != 0;
-                remainder = ShiftLeft128(remainder, 1) | UInt128.One;
-                if (carry || remainder >= divisor)
-                {
-                    // A carried top bit makes the mathematical subtraction nonnegative.
-                    remainder = SubtractWrapping128(remainder, divisor);
-                    if (bit >= 192) { limb3 |= ShiftLeft64(1, bit - 192); }
-                    else if (bit >= 128) { limb2 |= ShiftLeft64(1, bit - 128); }
-                    else if (bit >= 64) { limb1 |= ShiftLeft64(1, bit - 64); }
-                    else { limb0 |= ShiftLeft64(1, bit); }
-                }
-            }
-
-            return new UInt256(new UInt128(limb3, limb2), new UInt128(limb1, limb0));
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static UInt256 Increment256(UInt256 value)
-        {
-            (UInt128 low, ulong carry) = AddCarry128(value.Low, UInt128.One);
-            return new UInt256(Add128(value.High, new UInt128(carry)), low);
         }
 
         internal static (UInt128 Quotient, UInt128 Remainder) DivRem128(UInt128 numerator, UInt128 divisor)

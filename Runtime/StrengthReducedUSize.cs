@@ -9,11 +9,13 @@ namespace StrengthReduce
     public readonly struct StrengthReducedUSize : System.IEquatable<StrengthReducedUSize>
     {
         private readonly StrengthReducedU64 _reduced;
+        private readonly int _nativeWidth;
 
         /// <summary>Creates a reciprocal divisor; zero is rejected explicitly.</summary>
         public StrengthReducedUSize(UIntPtr divisor)
         {
-            RequireNativeWidth();
+            _nativeWidth = UIntPtr.Size;
+            ValidateNativeWidth(_nativeWidth);
             _reduced = new StrengthReducedU64((ulong)(nuint)divisor);
         }
 
@@ -63,19 +65,22 @@ namespace StrengthReduce
         public static UIntPtr operator %(UIntPtr numerator, StrengthReducedUSize divisor) => divisor.Remainder(numerator);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static void RequireNativeWidth()
+        private void RequireNativeWidth()
         {
-            if (UIntPtr.Size != 4 && UIntPtr.Size != 8)
-            {
-                ThrowUnsupportedNativeWidth();
-            }
+            ValidateNativeWidth(_nativeWidth);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static UIntPtr ToNative(ulong value)
+        private static void ValidateNativeWidth(int width)
+        {
+            if (width != 4 && width != 8) { throw CreateNativeWidthException(width); }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private UIntPtr ToNative(ulong value)
         {
             RequireNativeWidth();
-            if (UIntPtr.Size == 4)
+            if (_nativeWidth == 4)
             {
                 uint narrowed = WideMath.Narrow32(value);
                 return (nuint)narrowed;
@@ -83,10 +88,17 @@ namespace StrengthReduce
 
             return (nuint)value;
         }
+
         [MethodImpl(MethodImplOptions.NoInlining)]
-        private static void ThrowUnsupportedNativeWidth()
+        private static Exception CreateNativeWidthException(int width)
         {
-            throw new PlatformNotSupportedException("Native-size division requires a 32-bit or 64-bit process.");
+            if (width == 0)
+            {
+                int actualWidth = UIntPtr.Size;
+                if (actualWidth == 4 || actualWidth == 8) { return WideMath.CreateUninitializedException(); }
+            }
+
+            return new PlatformNotSupportedException("Native-size division requires a 32-bit or 64-bit process.");
         }
 
         /// <summary>Reports whether two values represent the same divisor, including default values.</summary>

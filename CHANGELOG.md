@@ -2,10 +2,15 @@
 
 ## Unreleased
 
+Native-size instances cache their validated process width, and U128 division
+uses a dedicated high-product kernel. Wide reciprocal tests include quotient
+transitions immediately above and below multiples near the input limit.
+
 U64/U128 use one-word reciprocal multiplication with an overflow-safe averaging
 correction. U8 extracts its quotient from one bounded widened product. Native-size
 conversions use C# 9 numeric operations with unchanged public UIntPtr signatures.
-The minimum Unity version remains 2022.3.
+The maintained baseline is the latest stable Unity release and latest LTS branch;
+the UPM floor is Unity 6.3.
 
 All cached divisor widths request inlining for their consuming operations and
 shared arithmetic helpers. Exception construction uses separate non-inlined

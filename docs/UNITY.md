@@ -1,8 +1,8 @@
 # Unity integration
 
-The package targets Unity 2022.3 or later with the .NET Standard 2.1 API profile
-and C# 9-compatible runtime source. The Unity 2022.3
-[profile reference](https://docs.unity3d.com/2022.3/Documentation/Manual/dotnetProfileSupport.html)
+The package supports the latest stable Unity release and the latest LTS branch only with the .NET Standard 2.1 API profile
+and C# 9-compatible runtime source. The Unity 6.3
+[profile reference](https://docs.unity3d.com/6000.3/Documentation/Manual/dotnetProfileSupport.html)
 describes that API profile. This target declaration is separate from executed
 backend results in [VERIFICATION.md](VERIFICATION.md).
 
@@ -17,14 +17,14 @@ https://github.com/Irrevia-Studios/strength-reduce-csharp.git#master
 For reproducible builds, replace master with a reviewed full commit hash.
 Runtime/StrengthReduce.asmdef declares the engine-independent assembly with
 unsafe code disabled. Desktop verification source lives under tests~, which
-Unity ignores under its [package layout rules](https://docs.unity3d.com/2022.3/Documentation/Manual/cus-layout.html).
+Unity ignores under its [package layout rules](https://docs.unity3d.com/6000.3/Documentation/Manual/cus-layout.html).
 Samples~ stays outside compilation until a sample is imported.
 
 The repository's SDK build enables all compiler warning waves and applicable
 SDK analyzers as errors. Unity uses the host project's compiler and analyzer
 configuration; run the [offline SDK gate](BUILD.md) for each source integration.
 Unity-specific analyzer setup follows its
-[Roslyn analyzer guide](https://docs.unity3d.com/2022.3/Documentation/Manual/roslyn-analyzers.html).
+[Roslyn analyzer guide](https://docs.unity3d.com/6000.3/Documentation/Manual/roslyn-analyzers.html).
 
 ## Code example
 
@@ -60,7 +60,7 @@ references StrengthReduce and keeps unsafe code disabled.
 
 ## IL2CPP and device validation
 
-The [IL2CPP reference](https://docs.unity3d.com/2022.3/Documentation/Manual/IL2CPP.html)
+The [IL2CPP reference](https://docs.unity3d.com/6000.3/Documentation/Manual/IL2CPP.html)
 describes conversion of managed assemblies into C++ and native compilation.
 The runtime uses explicit precondition, carry, borrow, narrowing, and shift
 checks. It has no array indexing, unsafe code, pointer dereference, interop,
@@ -72,3 +72,16 @@ exception support and required validation. A backend must honor the C# and IL
 control-flow and unsigned-arithmetic contracts. Source guards cannot establish
 correctness of an untested or miscompiling compiler. Burst compatibility is
 not claimed; its exception and API restrictions need separate validation.
+
+## Maintained Unity baseline
+
+The maintained branches are Unity 6.6 stable and Unity 6.3 LTS. The release
+listing currently identifies 6000.6.9f1 and 6000.3.28f1 respectively. Refresh
+these patch versions as their branches advance; when Unity publishes a new
+stable or LTS branch, move the corresponding baseline forward.
+
+The package manifest's 6000.3 value is the UPM compatibility floor required for
+the maintained LTS branch. It is not a support promise for every intervening
+Editor version. Older branches, previews, and alpha/beta releases are outside
+the maintained baseline. Execution evidence remains specific to the Editor
+version, backend, architecture, and configuration actually tested.

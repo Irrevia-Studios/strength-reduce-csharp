@@ -49,6 +49,7 @@ internal static class Program
         Exhaustive8();
         Exhaustive16();
         BoundaryAndRandom();
+        ReciprocalRoundingBoundaries();
         WideArithmetic();
         ConcurrentCopiesAndAllocations();
         UnitySampleChecks.Run(Check);
@@ -382,6 +383,35 @@ internal static class Program
         }
 
         Console.WriteLine("PASS power boundaries, maxima, and deterministic random vectors");
+    }
+
+    private static void ReciprocalRoundingBoundaries()
+    {
+        foreach (int width in new[] { 64, 128 })
+        {
+            BigInteger maximum = (BigInteger.One << width) - 1;
+            foreach (BigInteger divisor in Edges(width))
+            {
+                if (divisor.IsZero) { continue; }
+                BigInteger lastQuotient = maximum / divisor;
+                var quotients = new SortedSet<BigInteger> { 0, 1, 2, 3, lastQuotient, lastQuotient / 2 };
+                if (lastQuotient > 0) { quotients.Add(lastQuotient - 1); }
+                foreach (BigInteger quotient in quotients)
+                {
+                    if (quotient > lastQuotient) { continue; }
+                    BigInteger product = quotient * divisor;
+                    foreach (int delta in new[] { -1, 0, 1 })
+                    {
+                        BigInteger numerator = product + delta;
+                        if (numerator < 0 || numerator > maximum) { continue; }
+                        if (width == 64) { Check64((ulong)numerator, (ulong)divisor); }
+                        else { Check128(Small(numerator), Small(divisor)); }
+                    }
+                }
+            }
+        }
+
+        Console.WriteLine("PASS quotient-transition boundaries for wide reciprocals");
     }
 
     private static void WideArithmetic()
