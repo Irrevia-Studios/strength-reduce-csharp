@@ -34,6 +34,15 @@ No unsafe, aliasing annotation, native call, reinterpretation, or intrinsic is
 needed. Bounded restoring division changes setup strategy while retaining the
 same reciprocal value; it is not a measured performance improvement.
 
+The U32 division method and division operator request inlining. The shared
+initialized-state, 32-bit narrowing, 64-bit addition, and 64-bit right-shift
+guards also request inlining. Their validation predicates remain at the point
+of use, while exception construction resides in separate non-inlined helpers.
+This keeps exception construction outside the arithmetic body without changing
+the accepted inputs, exception types, messages, or invalid-shift parameter name.
+Inlining remains a backend decision; these annotations do not guarantee a
+particular instruction sequence or performance result.
+
 Debug and production evidence are separate. Passing a .NET desktop oracle does
 not establish Unity or IL2CPP execution. The backend matrix and actual available
 evidence are in [VERIFICATION.md](VERIFICATION.md).
