@@ -21,8 +21,11 @@ Unity ignores under its [package layout rules](https://docs.unity3d.com/6000.3/D
 Samples~ stays outside compilation until a sample is imported.
 
 The repository's SDK build enables all compiler warning waves and applicable
-SDK analyzers as errors. Unity uses the host project's compiler and analyzer
-configuration; run the [offline SDK gate](BUILD.md) for each source integration.
+SDK analyzers as errors. Runtime/csc.rsp and the sample's csc.rsp enable nullable
+checking, all compiler warning waves, and warnings as errors within their own
+assemblies. These scoped settings do not apply to Unity's toolchain packages.
+Unity uses the host project's analyzer configuration; run the
+[offline SDK gate](BUILD.md) for each source integration.
 Unity-specific analyzer setup follows its
 [Roslyn analyzer guide](https://docs.unity3d.com/6000.3/Documentation/Manual/roslyn-analyzers.html).
 

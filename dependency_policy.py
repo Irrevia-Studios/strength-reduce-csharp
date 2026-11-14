@@ -45,6 +45,11 @@ def check(root):
     assembly = json.loads((root / 'Runtime/StrengthReduce.asmdef').read_text())
     require(assembly['allowUnsafeCode'] is False and assembly['noEngineReferences'] is True
             and not assembly['references'], 'Unexpected Unity assembly boundary')
+    for directory in ('Runtime', 'Samples~/UnityDivision'):
+        response = root / directory / 'csc.rsp'
+        require(response.read_text().splitlines() == ['-nullable:enable', '-warn:9999', '-warnaserror+']
+                and response.with_suffix('.rsp.meta').is_file(),
+                'Missing scoped Unity compiler policy: ' + directory)
     package = json.loads((root / 'package.json').read_text())
     require(not package.get('dependencies') and package['license'] == 'MIT OR Apache-2.0', 'Unexpected Unity dependency/license')
     require((root / package['samples'][0]['path'] / 'DivisionExample.prefab').is_file(), 'Unity sample is missing')

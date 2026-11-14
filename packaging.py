@@ -29,7 +29,8 @@ def main():
     sample = json.loads((ROOT / 'package.json').read_text())['samples'][0]['path']
     require(any(part.endswith('~') for part in Path(sample).parts), 'Samples must require explicit Unity import')
     files = [ROOT / path for path in expected]
-    files += [ROOT / 'package.json', ROOT / 'Runtime/StrengthReduce.asmdef', ROOT / 'Runtime.meta']
+    files += [ROOT / 'package.json', ROOT / 'Runtime/StrengthReduce.asmdef',
+              ROOT / 'Runtime/csc.rsp', ROOT / 'Runtime.meta']
     files += list((ROOT / 'Runtime').glob('*.meta'))
     files += [ROOT / name for name in ('LICENSE', 'LICENSE-MIT', 'LICENSE-APACHE', 'COPYRIGHT')]
     files += [path for path in (ROOT / sample).rglob('*') if path.is_file()]
