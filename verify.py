@@ -126,8 +126,11 @@ def main():
     disassembly = run([dotnet, release_runner, '--codegen', '18446744073709551615'], 'csharp-codegen',
                       {'COMPlus_TieredCompilation': '0', 'COMPlus_ReadyToRun': '0',
                        'COMPlus_JitDisasm': 'Program:Probe* StrengthReduce.StrengthReducedU64:Divide StrengthReduce.WideMath:ShiftRight128'})
-    require('Assembly listing for method Program:Probe64' in disassembly
-            and 'Assembly listing for method Program:ProbeShift' in disassembly, 'JIT assembly output is unavailable')
+    probes = ['Probe' + width for width in ('8', '16', '32', '64', '128', 'Size')]
+    probes += ['ProbeRemainder' + width for width in ('8', '16', '32', '64', '128', 'Size')]
+    probes.append('ProbeShift')
+    require(all('Assembly listing for method Program:' + name + '(' in disassembly for name in probes),
+            'JIT division, remainder, or shift assembly output is unavailable')
     record['node'] = run([node, '--version'], 'node-version').strip()
     skill = ROOT / 'vendor/security-audit-skill/skills/security-audit'
     run([node, '--test', skill / 'validate-findings.test.cjs', skill / 'validate-coverage-ledger.test.cjs'], 'review-tool-validators')

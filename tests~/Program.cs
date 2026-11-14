@@ -29,7 +29,19 @@ internal static class Program
         if (args.Length > 0 && args[0] == "--codegen")
         {
             ulong input = args.Length > 1 ? ulong.Parse(args[1], CultureInfo.InvariantCulture) : ulong.MaxValue;
+            Console.WriteLine(Probe8((byte)(input & byte.MaxValue), new StrengthReducedU8(7)));
+            Console.WriteLine(Probe16((ushort)(input & ushort.MaxValue), new StrengthReducedU16(7)));
+            Console.WriteLine(Probe32((uint)(input & uint.MaxValue), new StrengthReducedU32(7)));
             Console.WriteLine(Probe64(input, new StrengthReducedU64(7)));
+            Console.WriteLine(Probe128(new U128(1, input), new StrengthReducedU128(new U128(7))));
+            UIntPtr native = UIntPtr.Size == 4 ? new UIntPtr((uint)(input & uint.MaxValue)) : new UIntPtr(input);
+            Console.WriteLine(ProbeSize(native, new StrengthReducedUSize(new UIntPtr(7))));
+            Console.WriteLine(ProbeRemainder8((byte)(input & byte.MaxValue), new StrengthReducedU8(7)));
+            Console.WriteLine(ProbeRemainder16((ushort)(input & ushort.MaxValue), new StrengthReducedU16(7)));
+            Console.WriteLine(ProbeRemainder32((uint)(input & uint.MaxValue), new StrengthReducedU32(7)));
+            Console.WriteLine(ProbeRemainder64(input, new StrengthReducedU64(7)));
+            Console.WriteLine(ProbeRemainder128(new U128(1, input), new StrengthReducedU128(new U128(7))));
+            Console.WriteLine(ProbeRemainderSize(native, new StrengthReducedUSize(new UIntPtr(7))));
             Console.WriteLine(ProbeShift(new U128(1, input), 65));
             return 0;
         }
@@ -47,6 +59,39 @@ internal static class Program
             + " pointer_bits=" + (UIntPtr.Size * 8).ToString(CultureInfo.InvariantCulture));
         return 0;
     }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static byte Probe8(byte numerator, StrengthReducedU8 divisor) => divisor.Divide(numerator);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static ushort Probe16(ushort numerator, StrengthReducedU16 divisor) => divisor.Divide(numerator);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static uint Probe32(uint numerator, StrengthReducedU32 divisor) => divisor.Divide(numerator);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static U128 Probe128(U128 numerator, StrengthReducedU128 divisor) => divisor.Divide(numerator);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static UIntPtr ProbeSize(UIntPtr numerator, StrengthReducedUSize divisor) => divisor.Divide(numerator);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static byte ProbeRemainder8(byte numerator, StrengthReducedU8 divisor) => divisor.Remainder(numerator);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static ushort ProbeRemainder16(ushort numerator, StrengthReducedU16 divisor) => divisor.Remainder(numerator);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static uint ProbeRemainder32(uint numerator, StrengthReducedU32 divisor) => divisor.Remainder(numerator);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static ulong ProbeRemainder64(ulong numerator, StrengthReducedU64 divisor) => divisor.Remainder(numerator);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static U128 ProbeRemainder128(U128 numerator, StrengthReducedU128 divisor) => divisor.Remainder(numerator);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static UIntPtr ProbeRemainderSize(UIntPtr numerator, StrengthReducedUSize divisor) => divisor.Remainder(numerator);
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static ulong Probe64(ulong numerator, StrengthReducedU64 divisor) => divisor.Divide(numerator);

@@ -22,9 +22,10 @@ namespace StrengthReduce
         }
 
         /// <summary>Reports whether the divisor has been initialized.</summary>
-        public bool IsValid => _divisor != 0;
+        public bool IsValid { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => _divisor != 0; }
 
         /// <summary>Returns the original divisor; an uninitialized value is rejected.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public uint Get()
         {
             WideMath.RequireInitialized(_divisor);
@@ -44,6 +45,7 @@ namespace StrengthReduce
         }
 
         /// <summary>Returns the unsigned remainder after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public uint Remainder(uint numerator)
         {
             WideMath.RequireInitialized(_divisor);
@@ -53,19 +55,25 @@ namespace StrengthReduce
         }
 
         /// <summary>Returns the quotient and remainder after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public (uint Quotient, uint Remainder) DivRem(uint numerator)
         {
             uint quotient = Divide(numerator);
-            return (quotient, WideMath.Narrow32(WideMath.Remainder64(numerator, quotient, _divisor)));
+            (uint Quotient, uint Remainder) result = default;
+            result.Quotient = quotient;
+            result.Remainder = WideMath.Narrow32(WideMath.Remainder64(numerator, quotient, _divisor));
+            return result;
         }
 
         /// <summary>Returns the quotient and remainder after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static (uint Quotient, uint Remainder) DivRem(uint numerator, StrengthReducedU32 divisor)
             => divisor.DivRem(numerator);
         /// <summary>Returns the truncated unsigned quotient after validating initialization.</summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static uint operator /(uint numerator, StrengthReducedU32 divisor) => divisor.Divide(numerator);
         /// <summary>Returns the unsigned remainder after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static uint operator %(uint numerator, StrengthReducedU32 divisor) => divisor.Remainder(numerator);
         /// <summary>Reports whether two values represent the same divisor, including default values.</summary>
         public bool Equals(StrengthReducedU32 other) => _divisor.Equals(other._divisor);

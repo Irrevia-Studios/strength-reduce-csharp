@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // C# rewrite of strength_reduce 0.2.4; see COPYRIGHT and docs/PORTING.md.
+using System.Runtime.CompilerServices;
+
 namespace StrengthReduce
 {
     /// <summary>Caches a nonzero unsigned divisor for repeated division and remainder.</summary>
@@ -31,9 +33,10 @@ namespace StrengthReduce
         }
 
         /// <summary>Reports whether the divisor has been initialized.</summary>
-        public bool IsValid => !_divisor.IsZero;
+        public bool IsValid { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => !_divisor.IsZero; }
 
         /// <summary>Returns the original divisor; an uninitialized value is rejected.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public UInt128 Get()
         {
             WideMath.RequireInitialized(_divisor);
@@ -41,6 +44,7 @@ namespace StrengthReduce
         }
 
         /// <summary>Returns the truncated unsigned quotient after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public UInt128 Divide(UInt128 numerator)
         {
             WideMath.RequireInitialized(_divisor);
@@ -49,6 +53,7 @@ namespace StrengthReduce
         }
 
         /// <summary>Returns the unsigned remainder after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public UInt128 Remainder(UInt128 numerator)
         {
             WideMath.RequireInitialized(_divisor);
@@ -57,18 +62,25 @@ namespace StrengthReduce
         }
 
         /// <summary>Returns the quotient and remainder after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public (UInt128 Quotient, UInt128 Remainder) DivRem(UInt128 numerator)
         {
             UInt128 quotient = Divide(numerator);
-            return (quotient, WideMath.Remainder128(numerator, quotient, _divisor));
+            (UInt128 Quotient, UInt128 Remainder) result = default;
+            result.Quotient = quotient;
+            result.Remainder = WideMath.Remainder128(numerator, quotient, _divisor);
+            return result;
         }
 
         /// <summary>Returns the quotient and remainder after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static (UInt128 Quotient, UInt128 Remainder) DivRem(UInt128 numerator, StrengthReducedU128 divisor)
             => divisor.DivRem(numerator);
         /// <summary>Returns the truncated unsigned quotient after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UInt128 operator /(UInt128 numerator, StrengthReducedU128 divisor) => divisor.Divide(numerator);
         /// <summary>Returns the unsigned remainder after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UInt128 operator %(UInt128 numerator, StrengthReducedU128 divisor) => divisor.Remainder(numerator);
         /// <summary>Reports whether two values represent the same divisor, including default values.</summary>
         public bool Equals(StrengthReducedU128 other) => _divisor.Equals(other._divisor);

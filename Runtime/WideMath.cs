@@ -7,6 +7,7 @@ namespace StrengthReduce
 {
     internal readonly struct UInt256
     {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal UInt256(UInt128 high, UInt128 low)
         {
             High = high;
@@ -30,39 +31,44 @@ namespace StrengthReduce
             }
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static void RequireInitialized(UInt128 divisor)
         {
             if (divisor.IsZero)
             {
-                throw new InvalidOperationException("The divisor value is uninitialized.");
+                ThrowUninitialized();
             }
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static void RequireNonzero(ulong divisor)
         {
             if (divisor == 0)
             {
-                throw new DivideByZeroException("The divisor must be nonzero.");
+                ThrowZeroDivisor();
             }
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static void RequireNonzero(UInt128 divisor)
         {
             if (divisor.IsZero)
             {
-                throw new DivideByZeroException("The divisor must be nonzero.");
+                ThrowZeroDivisor();
             }
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static byte Narrow8(ulong value)
         {
-            if (value > byte.MaxValue) { throw new OverflowException("Value exceeds 8 bits."); }
+            if (value > byte.MaxValue) { ThrowNarrow8Overflow(); }
             return (byte)value;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static ushort Narrow16(ulong value)
         {
-            if (value > ushort.MaxValue) { throw new OverflowException("Value exceeds 16 bits."); }
+            if (value > ushort.MaxValue) { ThrowNarrow16Overflow(); }
             return (ushort)value;
         }
 
@@ -73,7 +79,9 @@ namespace StrengthReduce
             return (uint)value;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static bool IsPowerOfTwo(ulong value) => value != 0 && (value & (value - 1)) == 0;
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static bool IsPowerOfTwo(UInt128 value)
             => !value.IsZero && (value & Subtract128(value, UInt128.One)).IsZero;
 
@@ -103,23 +111,26 @@ namespace StrengthReduce
             return value >> count;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static ulong ShiftLeft64(ulong value, int count)
         {
-            if (count < 0 || count >= 64) { throw new ArgumentOutOfRangeException(nameof(count)); }
+            if (count < 0 || count >= 64) { ThrowShiftCountOutOfRange(count); }
             return value << count;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static UInt128 ShiftLeft128(UInt128 value, int count)
         {
-            if (count < 0 || count >= 128) { throw new ArgumentOutOfRangeException(nameof(count)); }
+            if (count < 0 || count >= 128) { ThrowShiftCountOutOfRange(count); }
             if (count == 0) { return value; }
             if (count >= 64) { return new UInt128(ShiftLeft64(value.Low, count - 64), 0); }
             return new UInt128((value.High << count) | (value.Low >> (64 - count)), value.Low << count);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static UInt128 ShiftRight128(UInt128 value, int count)
         {
-            if (count < 0 || count >= 128) { throw new ArgumentOutOfRangeException(nameof(count)); }
+            if (count < 0 || count >= 128) { ThrowShiftCountOutOfRange(count); }
             if (count == 0) { return value; }
             if (count >= 64) { return new UInt128(value.High >> (count - 64)); }
             return new UInt128(value.High >> count, (value.Low >> count) | (value.High << (64 - count)));
@@ -160,35 +171,86 @@ namespace StrengthReduce
             throw new OverflowException("The unsigned 64-bit sum exceeds its range.");
         }
 
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ThrowZeroDivisor()
+        {
+            throw new DivideByZeroException("The divisor must be nonzero.");
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ThrowNarrow8Overflow()
+        {
+            throw new OverflowException("Value exceeds 8 bits.");
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ThrowNarrow16Overflow()
+        {
+            throw new OverflowException("Value exceeds 16 bits.");
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ThrowAdd128Overflow()
+        {
+            throw new OverflowException("The unsigned 128-bit sum exceeds its range.");
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ThrowNegativeDifference()
+        {
+            throw new OverflowException("The unsigned difference would be negative.");
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ThrowQuotientProductOverflow()
+        {
+            throw new OverflowException("The quotient product exceeds the numerator.");
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static (ulong Value, ulong Carry) AddCarry(ulong left, ulong right)
         {
             ulong room = ulong.MaxValue - left;
+            (ulong Value, ulong Carry) result = default;
             if (right > room)
             {
-                return (right - room - 1, 1);
+                result.Value = right - room - 1;
+                result.Carry = 1;
+            }
+            else
+            {
+                result.Value = left + right;
+                result.Carry = 0;
             }
 
-            return (left + right, 0);
+            return result;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static ulong SubtractWrapping64(ulong left, ulong right)
             => left >= right ? left - right : ulong.MaxValue - (right - left) + 1;
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static (UInt128 Value, ulong Carry) AddCarry128(UInt128 left, UInt128 right)
         {
             (ulong low, ulong lowCarry) = AddCarry(left.Low, right.Low);
             (ulong high, ulong firstCarry) = AddCarry(left.High, right.High);
             (ulong highValue, ulong secondCarry) = AddCarry(high, lowCarry);
-            return (new UInt128(highValue, low), firstCarry | secondCarry);
-        }
-
-        internal static UInt128 Add128(UInt128 left, UInt128 right)
-        {
-            (UInt128 result, ulong carry) = AddCarry128(left, right);
-            if (carry != 0) { throw new OverflowException("The unsigned 128-bit sum exceeds its range."); }
+            (UInt128 Value, ulong Carry) result = default;
+            result.Value = new UInt128(highValue, low);
+            result.Carry = firstCarry | secondCarry;
             return result;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal static UInt128 Add128(UInt128 left, UInt128 right)
+        {
+            (UInt128 result, ulong carry) = AddCarry128(left, right);
+            if (carry != 0) { ThrowAdd128Overflow(); }
+            return result;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static UInt128 SubtractWrapping128(UInt128 left, UInt128 right)
         {
             ulong borrow = left.Low < right.Low ? 1UL : 0UL;
@@ -197,12 +259,14 @@ namespace StrengthReduce
             return new UInt128(high, low);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static UInt128 Subtract128(UInt128 left, UInt128 right)
         {
-            if (left < right) { throw new OverflowException("The unsigned difference would be negative."); }
+            if (left < right) { ThrowNegativeDifference(); }
             return SubtractWrapping128(left, right);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static UInt128 Multiply64(ulong left, ulong right)
         {
             ulong leftLow = left & Mask32;
@@ -218,6 +282,7 @@ namespace StrengthReduce
             return new UInt128(high, (middle << 32) | (lowProduct & Mask32));
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static UInt256 Multiply128(UInt128 left, UInt128 right)
         {
             UInt128 p00 = Multiply64(left.Low, right.Low);
@@ -233,6 +298,7 @@ namespace StrengthReduce
             return new UInt256(new UInt128(limb3, limb2), new UInt128(limb1, p00.Low));
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static UInt128 MultiplyUpper256(UInt128 multiplierHigh, UInt128 multiplierLow, UInt128 value)
         {
             UInt256 low = Multiply128(multiplierLow, value);
@@ -289,6 +355,7 @@ namespace StrengthReduce
             return new UInt256(new UInt128(limb3, limb2), new UInt128(limb1, limb0));
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static UInt256 Increment256(UInt256 value)
         {
             (UInt128 low, ulong carry) = AddCarry128(value.Low, UInt128.One);
@@ -312,26 +379,31 @@ namespace StrengthReduce
                 }
             }
 
-            return (quotient, remainder);
+            (UInt128 Quotient, UInt128 Remainder) result = default;
+            result.Quotient = quotient;
+            result.Remainder = remainder;
+            return result;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static ulong Remainder64(ulong numerator, ulong quotient, ulong divisor)
         {
             UInt128 product = Multiply64(quotient, divisor);
             if (product.High != 0 || product.Low > numerator)
             {
-                throw new OverflowException("The quotient product exceeds the numerator.");
+                ThrowQuotientProductOverflow();
             }
 
             return numerator - product.Low;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static UInt128 Remainder128(UInt128 numerator, UInt128 quotient, UInt128 divisor)
         {
             UInt256 product = Multiply128(quotient, divisor);
             if (!product.High.IsZero || product.Low > numerator)
             {
-                throw new OverflowException("The quotient product exceeds the numerator.");
+                ThrowQuotientProductOverflow();
             }
 
             return Subtract128(numerator, product.Low);

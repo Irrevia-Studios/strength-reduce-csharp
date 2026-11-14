@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // C# rewrite of strength_reduce 0.2.4; see COPYRIGHT and docs/PORTING.md.
+using System.Runtime.CompilerServices;
+
 namespace StrengthReduce
 {
     /// <summary>Caches a nonzero unsigned divisor for repeated division and remainder.</summary>
@@ -20,9 +22,10 @@ namespace StrengthReduce
         }
 
         /// <summary>Reports whether the divisor has been initialized.</summary>
-        public bool IsValid => _divisor != 0;
+        public bool IsValid { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => _divisor != 0; }
 
         /// <summary>Returns the original divisor; an uninitialized value is rejected.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ulong Get()
         {
             WideMath.RequireInitialized(_divisor);
@@ -30,6 +33,7 @@ namespace StrengthReduce
         }
 
         /// <summary>Returns the truncated unsigned quotient after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ulong Divide(ulong numerator)
         {
             WideMath.RequireInitialized(_divisor);
@@ -40,6 +44,7 @@ namespace StrengthReduce
         }
 
         /// <summary>Returns the unsigned remainder after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ulong Remainder(ulong numerator)
         {
             WideMath.RequireInitialized(_divisor);
@@ -48,18 +53,25 @@ namespace StrengthReduce
         }
 
         /// <summary>Returns the quotient and remainder after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public (ulong Quotient, ulong Remainder) DivRem(ulong numerator)
         {
             ulong quotient = Divide(numerator);
-            return (quotient, WideMath.Remainder64(numerator, quotient, _divisor));
+            (ulong Quotient, ulong Remainder) result = default;
+            result.Quotient = quotient;
+            result.Remainder = WideMath.Remainder64(numerator, quotient, _divisor);
+            return result;
         }
 
         /// <summary>Returns the quotient and remainder after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static (ulong Quotient, ulong Remainder) DivRem(ulong numerator, StrengthReducedU64 divisor)
             => divisor.DivRem(numerator);
         /// <summary>Returns the truncated unsigned quotient after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ulong operator /(ulong numerator, StrengthReducedU64 divisor) => divisor.Divide(numerator);
         /// <summary>Returns the unsigned remainder after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ulong operator %(ulong numerator, StrengthReducedU64 divisor) => divisor.Remainder(numerator);
         /// <summary>Reports whether two values represent the same divisor, including default values.</summary>
         public bool Equals(StrengthReducedU64 other) => _divisor.Equals(other._divisor);

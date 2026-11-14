@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // C# rewrite of the strength_reduce native-size API; see docs/PORTING.md.
 using System;
+using System.Runtime.CompilerServices;
 
 namespace StrengthReduce
 {
@@ -17,11 +18,13 @@ namespace StrengthReduce
         }
 
         /// <summary>Reports whether the divisor has been initialized.</summary>
-        public bool IsValid => _reduced.IsValid;
+        public bool IsValid { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => _reduced.IsValid; }
         /// <summary>Returns the original divisor; an uninitialized value is rejected.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public UIntPtr Get() => ToNative(_reduced.Get());
 
         /// <summary>Returns the truncated unsigned quotient after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public UIntPtr Divide(UIntPtr numerator)
         {
             RequireNativeWidth();
@@ -29,6 +32,7 @@ namespace StrengthReduce
         }
 
         /// <summary>Returns the unsigned remainder after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public UIntPtr Remainder(UIntPtr numerator)
         {
             RequireNativeWidth();
@@ -36,29 +40,38 @@ namespace StrengthReduce
         }
 
         /// <summary>Returns the quotient and remainder after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public (UIntPtr Quotient, UIntPtr Remainder) DivRem(UIntPtr numerator)
         {
             RequireNativeWidth();
             (ulong quotient, ulong remainder) = _reduced.DivRem(numerator.ToUInt64());
-            return (ToNative(quotient), ToNative(remainder));
+            (UIntPtr Quotient, UIntPtr Remainder) result = default;
+            result.Quotient = ToNative(quotient);
+            result.Remainder = ToNative(remainder);
+            return result;
         }
 
         /// <summary>Returns the quotient and remainder after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static (UIntPtr Quotient, UIntPtr Remainder) DivRem(UIntPtr numerator, StrengthReducedUSize divisor)
             => divisor.DivRem(numerator);
         /// <summary>Returns the truncated unsigned quotient after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UIntPtr operator /(UIntPtr numerator, StrengthReducedUSize divisor) => divisor.Divide(numerator);
         /// <summary>Returns the unsigned remainder after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UIntPtr operator %(UIntPtr numerator, StrengthReducedUSize divisor) => divisor.Remainder(numerator);
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static void RequireNativeWidth()
         {
             if (UIntPtr.Size != 4 && UIntPtr.Size != 8)
             {
-                throw new PlatformNotSupportedException("Native-size division requires a 32-bit or 64-bit process.");
+                ThrowUnsupportedNativeWidth();
             }
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static UIntPtr ToNative(ulong value)
         {
             RequireNativeWidth();
@@ -70,6 +83,12 @@ namespace StrengthReduce
 
             return new UIntPtr(value);
         }
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ThrowUnsupportedNativeWidth()
+        {
+            throw new PlatformNotSupportedException("Native-size division requires a 32-bit or 64-bit process.");
+        }
+
         /// <summary>Reports whether two values represent the same divisor, including default values.</summary>
         public bool Equals(StrengthReducedUSize other) => _reduced.Equals(other._reduced);
         /// <summary>Reports whether the object represents the same divisor value.</summary>

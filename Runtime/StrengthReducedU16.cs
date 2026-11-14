@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // C# rewrite of strength_reduce 0.2.4; see COPYRIGHT and docs/PORTING.md.
+using System.Runtime.CompilerServices;
+
 namespace StrengthReduce
 {
     /// <summary>Caches a nonzero unsigned divisor for repeated division and remainder.</summary>
@@ -20,9 +22,10 @@ namespace StrengthReduce
         }
 
         /// <summary>Reports whether the divisor has been initialized.</summary>
-        public bool IsValid => _divisor != 0;
+        public bool IsValid { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => _divisor != 0; }
 
         /// <summary>Returns the original divisor; an uninitialized value is rejected.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ushort Get()
         {
             WideMath.RequireInitialized(_divisor);
@@ -30,6 +33,7 @@ namespace StrengthReduce
         }
 
         /// <summary>Returns the truncated unsigned quotient after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ushort Divide(ushort numerator)
         {
             WideMath.RequireInitialized(_divisor);
@@ -41,6 +45,7 @@ namespace StrengthReduce
         }
 
         /// <summary>Returns the unsigned remainder after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ushort Remainder(ushort numerator)
         {
             WideMath.RequireInitialized(_divisor);
@@ -50,18 +55,25 @@ namespace StrengthReduce
         }
 
         /// <summary>Returns the quotient and remainder after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public (ushort Quotient, ushort Remainder) DivRem(ushort numerator)
         {
             ushort quotient = Divide(numerator);
-            return (quotient, WideMath.Narrow16(WideMath.Remainder64(numerator, quotient, _divisor)));
+            (ushort Quotient, ushort Remainder) result = default;
+            result.Quotient = quotient;
+            result.Remainder = WideMath.Narrow16(WideMath.Remainder64(numerator, quotient, _divisor));
+            return result;
         }
 
         /// <summary>Returns the quotient and remainder after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static (ushort Quotient, ushort Remainder) DivRem(ushort numerator, StrengthReducedU16 divisor)
             => divisor.DivRem(numerator);
         /// <summary>Returns the truncated unsigned quotient after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ushort operator /(ushort numerator, StrengthReducedU16 divisor) => divisor.Divide(numerator);
         /// <summary>Returns the unsigned remainder after validating initialization.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ushort operator %(ushort numerator, StrengthReducedU16 divisor) => divisor.Remainder(numerator);
         /// <summary>Reports whether two values represent the same divisor, including default values.</summary>
         public bool Equals(StrengthReducedU16 other) => _divisor.Equals(other._divisor);
