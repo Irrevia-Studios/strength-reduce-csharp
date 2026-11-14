@@ -7,7 +7,8 @@ namespace StrengthReduce
     /// <summary>Caches a nonzero unsigned divisor for repeated division and remainder.</summary>
     public readonly struct StrengthReducedU64 : System.IEquatable<StrengthReducedU64>
     {
-        private readonly UInt128 _multiplier;
+        private readonly ulong _multiplier;
+        private readonly bool _add;
         private readonly ulong _divisor;
         private readonly int _shift;
 
@@ -17,8 +18,19 @@ namespace StrengthReduce
             WideMath.RequireNonzero(divisor);
             _divisor = divisor;
             bool powerOfTwo = WideMath.IsPowerOfTwo(divisor);
-            _shift = powerOfTwo ? WideMath.TrailingZeros(divisor) : 0;
-            _multiplier = powerOfTwo ? UInt128.Zero : WideMath.Add128(WideMath.DivideMax128By64(divisor), UInt128.One);
+            if (powerOfTwo)
+            {
+                _shift = WideMath.TrailingZeros(divisor);
+                _multiplier = 0;
+                _add = false;
+            }
+            else
+            {
+                (ulong multiplier, int shift, bool add) = WideMath.Reciprocal64(divisor);
+                _multiplier = multiplier;
+                _shift = shift;
+                _add = add;
+            }
         }
 
         /// <summary>Reports whether the divisor has been initialized.</summary>
@@ -37,10 +49,10 @@ namespace StrengthReduce
         public ulong Divide(ulong numerator)
         {
             WideMath.RequireInitialized(_divisor);
-            if (_multiplier.IsZero) { return WideMath.ShiftRight64(numerator, _shift); }
-            UInt128 high = WideMath.Multiply64(numerator, _multiplier.High);
-            ulong low = WideMath.Multiply64(numerator, _multiplier.Low).High;
-            return WideMath.Add128(high, new UInt128(low)).High;
+            if (_multiplier == 0) { return WideMath.ShiftRight64(numerator, _shift); }
+            ulong quotient = WideMath.Multiply64(numerator, _multiplier).High;
+            if (_add) { quotient = WideMath.Average64(numerator, quotient); }
+            return WideMath.ShiftRight64(quotient, _shift);
         }
 
         /// <summary>Returns the unsigned remainder after validating initialization.</summary>
@@ -48,7 +60,7 @@ namespace StrengthReduce
         public ulong Remainder(ulong numerator)
         {
             WideMath.RequireInitialized(_divisor);
-            if (_multiplier.IsZero) { return numerator & (_divisor - 1); }
+            if (_multiplier == 0) { return numerator & (_divisor - 1); }
             return WideMath.Remainder64(numerator, Divide(numerator), _divisor);
         }
 

@@ -308,6 +308,125 @@ namespace StrengthReduce
             return Add128(high.High, new UInt128(carry));
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal static ulong Average64(ulong left, ulong right)
+        {
+            // The half-sum is at most 2^64-2; the final carry is at most one.
+            return Add64(Add64(left >> 1, right >> 1), (left & right) & 1);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal static UInt128 Average128(UInt128 left, UInt128 right)
+        {
+            return Add128(Add128(ShiftRight128(left, 1), ShiftRight128(right, 1)),
+                left & right & UInt128.One);
+        }
+
+        private static int FloorLog2(ulong value)
+        {
+            RequireNonzero(value);
+            int shift = 0;
+            while (value > 1)
+            {
+                value >>= 1;
+                shift++;
+            }
+
+            return shift;
+        }
+
+        private static int FloorLog2(UInt128 value)
+        {
+            RequireNonzero(value);
+            return value.High != 0 ? 64 + FloorLog2(value.High) : FloorLog2(value.Low);
+        }
+
+        internal static (ulong Multiplier, int Shift, bool Add) Reciprocal64(ulong divisor)
+        {
+            RequireNonzero(divisor);
+            int shift = FloorLog2(divisor);
+            UInt128 wideDivisor = new UInt128(divisor);
+            (UInt128 proposed, UInt128 remainder) = DivRem128(ShiftLeft128(UInt128.One, 64 + shift), wideDivisor);
+            ulong multiplier = Narrow64(proposed);
+            bool add = Subtract128(wideDivisor, remainder).Low >= ShiftLeft64(1, shift);
+            if (add)
+            {
+                // Doubling retains the low word; the correction accounts for its top bit.
+                multiplier = ShiftLeft64(multiplier, 1);
+                if (ShiftLeft128(remainder, 1) >= wideDivisor) { multiplier = Add64(multiplier, 1); }
+            }
+
+            (ulong Multiplier, int Shift, bool Add) result = default;
+            result.Multiplier = Add64(multiplier, 1);
+            result.Shift = shift;
+            result.Add = add;
+            return result;
+        }
+
+        internal static (UInt128 Multiplier, int Shift, bool Add) Reciprocal128(UInt128 divisor)
+        {
+            RequireNonzero(divisor);
+            int shift = FloorLog2(divisor);
+            (UInt128 proposed, UInt128 remainder) = DividePower256By128(128 + shift, divisor);
+            bool add = Subtract128(divisor, remainder) >= ShiftLeft128(UInt128.One, shift);
+            if (add)
+            {
+                proposed = ShiftLeft128(proposed, 1);
+                bool carry = (remainder.High >> 63) != 0;
+                if (carry || ShiftLeft128(remainder, 1) >= divisor) { proposed = Add128(proposed, UInt128.One); }
+            }
+
+            (UInt128 Multiplier, int Shift, bool Add) result = default;
+            result.Multiplier = Add128(proposed, UInt128.One);
+            result.Shift = shift;
+            result.Add = add;
+            return result;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static ulong Narrow64(UInt128 value)
+        {
+            if (value.High != 0) { ThrowNarrow64Overflow(); }
+            return value.Low;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ThrowNarrow64Overflow()
+        {
+            throw new OverflowException("Value exceeds 64 bits.");
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ThrowQuotientOverflow()
+        {
+            throw new OverflowException("The quotient exceeds 128 bits.");
+        }
+
+        private static (UInt128 Quotient, UInt128 Remainder) DividePower256By128(int count, UInt128 divisor)
+        {
+            RequireNonzero(divisor);
+            if (count < 0 || count >= 256) { ThrowShiftCountOutOfRange(count); }
+            UInt128 quotient = UInt128.Zero;
+            UInt128 remainder = UInt128.Zero;
+            for (int bit = 255; bit >= 0; bit--)
+            {
+                bool carry = (remainder.High >> 63) != 0;
+                remainder = ShiftLeft128(remainder, 1);
+                if (bit == count) { remainder |= UInt128.One; }
+                if (carry || remainder >= divisor)
+                {
+                    remainder = SubtractWrapping128(remainder, divisor);
+                    if (bit >= 128) { ThrowQuotientOverflow(); }
+                    quotient |= ShiftLeft128(UInt128.One, bit);
+                }
+            }
+
+            (UInt128 Quotient, UInt128 Remainder) result = default;
+            result.Quotient = quotient;
+            result.Remainder = remainder;
+            return result;
+        }
+
         internal static UInt128 DivideMax128By64(ulong divisor)
         {
             RequireNonzero(divisor);

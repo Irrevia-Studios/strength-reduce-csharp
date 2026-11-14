@@ -7,8 +7,8 @@ namespace StrengthReduce
     /// <summary>Caches a nonzero unsigned divisor for repeated division and remainder.</summary>
     public readonly struct StrengthReducedU128 : System.IEquatable<StrengthReducedU128>
     {
-        private readonly UInt128 _multiplierHigh;
-        private readonly UInt128 _multiplierLow;
+        private readonly UInt128 _multiplier;
+        private readonly bool _add;
         private readonly UInt128 _divisor;
         private readonly int _shift;
 
@@ -18,17 +18,18 @@ namespace StrengthReduce
             WideMath.RequireNonzero(divisor);
             _divisor = divisor;
             bool powerOfTwo = WideMath.IsPowerOfTwo(divisor);
-            _shift = powerOfTwo ? WideMath.TrailingZeros(divisor) : 0;
             if (powerOfTwo)
             {
-                _multiplierHigh = UInt128.Zero;
-                _multiplierLow = UInt128.Zero;
+                _shift = WideMath.TrailingZeros(divisor);
+                _multiplier = UInt128.Zero;
+                _add = false;
             }
             else
             {
-                UInt256 multiplier = WideMath.Increment256(WideMath.DivideMax256By128(divisor));
-                _multiplierHigh = multiplier.High;
-                _multiplierLow = multiplier.Low;
+                (UInt128 multiplier, int shift, bool add) = WideMath.Reciprocal128(divisor);
+                _multiplier = multiplier;
+                _shift = shift;
+                _add = add;
             }
         }
 
@@ -48,8 +49,10 @@ namespace StrengthReduce
         public UInt128 Divide(UInt128 numerator)
         {
             WideMath.RequireInitialized(_divisor);
-            if (_multiplierHigh.IsZero) { return WideMath.ShiftRight128(numerator, _shift); }
-            return WideMath.MultiplyUpper256(_multiplierHigh, _multiplierLow, numerator);
+            if (_multiplier.IsZero) { return WideMath.ShiftRight128(numerator, _shift); }
+            UInt128 quotient = WideMath.Multiply128(numerator, _multiplier).High;
+            if (_add) { quotient = WideMath.Average128(numerator, quotient); }
+            return WideMath.ShiftRight128(quotient, _shift);
         }
 
         /// <summary>Returns the unsigned remainder after validating initialization.</summary>
@@ -57,7 +60,7 @@ namespace StrengthReduce
         public UInt128 Remainder(UInt128 numerator)
         {
             WideMath.RequireInitialized(_divisor);
-            if (_multiplierHigh.IsZero) { return numerator & WideMath.Subtract128(_divisor, UInt128.One); }
+            if (_multiplier.IsZero) { return numerator & WideMath.Subtract128(_divisor, UInt128.One); }
             return WideMath.Remainder128(numerator, Divide(numerator), _divisor);
         }
 

@@ -38,10 +38,9 @@ namespace StrengthReduce
         {
             WideMath.RequireInitialized(_divisor);
             if (_multiplier == 0) { return WideMath.Narrow8(WideMath.ShiftRight64(numerator, _shift)); }
-            // Products have 8-bit factors; the widened sum is checked explicitly.
-            ulong high = (ulong)numerator * ((ulong)_multiplier >> 8);
-            ulong low = ((ulong)numerator * ((ulong)_multiplier & byte.MaxValue)) >> 8;
-            return WideMath.Narrow8(WideMath.Add64(high, low) >> 8);
+            // An 8-bit numerator times a 16-bit multiplier fits in 24 bits.
+            uint product = (uint)numerator * _multiplier;
+            return WideMath.Narrow8(product >> 16);
         }
 
         /// <summary>Returns the unsigned remainder after validating initialization.</summary>

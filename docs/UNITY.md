@@ -1,7 +1,7 @@
 # Unity integration
 
 The package targets Unity 2022.3 or later with the .NET Standard 2.1 API profile
-and C# 8-compatible runtime source. The Unity 2022.3
+and C# 9-compatible runtime source. The Unity 2022.3
 [profile reference](https://docs.unity3d.com/2022.3/Documentation/Manual/dotnetProfileSupport.html)
 describes that API profile. This target declaration is separate from executed
 backend results in [VERIFICATION.md](VERIFICATION.md).

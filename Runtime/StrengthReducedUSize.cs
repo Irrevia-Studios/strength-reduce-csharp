@@ -14,7 +14,7 @@ namespace StrengthReduce
         public StrengthReducedUSize(UIntPtr divisor)
         {
             RequireNativeWidth();
-            _reduced = new StrengthReducedU64(divisor.ToUInt64());
+            _reduced = new StrengthReducedU64((ulong)(nuint)divisor);
         }
 
         /// <summary>Reports whether the divisor has been initialized.</summary>
@@ -28,7 +28,7 @@ namespace StrengthReduce
         public UIntPtr Divide(UIntPtr numerator)
         {
             RequireNativeWidth();
-            return ToNative(_reduced.Divide(numerator.ToUInt64()));
+            return ToNative(_reduced.Divide((ulong)(nuint)numerator));
         }
 
         /// <summary>Returns the unsigned remainder after validating initialization.</summary>
@@ -36,7 +36,7 @@ namespace StrengthReduce
         public UIntPtr Remainder(UIntPtr numerator)
         {
             RequireNativeWidth();
-            return ToNative(_reduced.Remainder(numerator.ToUInt64()));
+            return ToNative(_reduced.Remainder((ulong)(nuint)numerator));
         }
 
         /// <summary>Returns the quotient and remainder after validating initialization.</summary>
@@ -44,7 +44,7 @@ namespace StrengthReduce
         public (UIntPtr Quotient, UIntPtr Remainder) DivRem(UIntPtr numerator)
         {
             RequireNativeWidth();
-            (ulong quotient, ulong remainder) = _reduced.DivRem(numerator.ToUInt64());
+            (ulong quotient, ulong remainder) = _reduced.DivRem((ulong)(nuint)numerator);
             (UIntPtr Quotient, UIntPtr Remainder) result = default;
             result.Quotient = ToNative(quotient);
             result.Remainder = ToNative(remainder);
@@ -78,10 +78,10 @@ namespace StrengthReduce
             if (UIntPtr.Size == 4)
             {
                 uint narrowed = WideMath.Narrow32(value);
-                return new UIntPtr(narrowed);
+                return (nuint)narrowed;
             }
 
-            return new UIntPtr(value);
+            return (nuint)value;
         }
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static void ThrowUnsupportedNativeWidth()
