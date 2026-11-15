@@ -123,9 +123,15 @@ def main():
             release_runner = runner
         save_json(report, record)
     require(release_runner is not None, 'Release code-generation runner is missing')
-    disassembly = run([dotnet, release_runner, '--codegen', '18446744073709551615'], 'csharp-codegen',
-                      {'COMPlus_TieredCompilation': '0', 'COMPlus_ReadyToRun': '0',
-                       'COMPlus_JitDisasm': 'Program:Probe* StrengthReduce.StrengthReducedU64:Divide StrengthReduce.WideMath:ShiftRight128'})
+    disassembly_path = out / 'csharp-optimized.s'
+    disassembly_path.unlink(missing_ok=True)
+    run([dotnet, release_runner, '--codegen', '18446744073709551615'], 'csharp-codegen',
+        {'COMPlus_TieredCompilation': '0', 'COMPlus_ReadyToRun': '0',
+         'COMPlus_JitDisasm': 'Program:Probe* StrengthReduce.StrengthReducedU64:Divide StrengthReduce.WideMath:ShiftRight128',
+         'COMPlus_JitStdOutFile': str(disassembly_path)})
+    require(disassembly_path.is_file() and not disassembly_path.is_symlink(),
+            'Fresh JIT assembly output is unavailable')
+    disassembly = disassembly_path.read_text()
     probes = ['Probe' + width for width in ('8', '16', '32', '64', '128', 'Size')]
     probes += ['ProbeRemainder' + width for width in ('8', '16', '32', '64', '128', 'Size')]
     probes.append('ProbeShift')
