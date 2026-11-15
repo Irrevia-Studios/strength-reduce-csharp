@@ -393,6 +393,16 @@ internal static class Program
             foreach (BigInteger divisor in Edges(width))
             {
                 if (divisor.IsZero) { continue; }
+                foreach (BigInteger numerator in new[] {
+                    maximum, maximum - 1, (BigInteger.One << 64) - 1,
+                    (BigInteger.One << 65) - 1, maximum - (BigInteger.One << 64)
+                })
+                {
+                    if (numerator < 0 || numerator > maximum) { continue; }
+                    if (width == 64) { Check64((ulong)numerator, (ulong)divisor); }
+                    else { Check128(Small(numerator), Small(divisor)); }
+                }
+
                 BigInteger lastQuotient = maximum / divisor;
                 var quotients = new SortedSet<BigInteger> { 0, 1, 2, 3, lastQuotient, lastQuotient / 2 };
                 if (lastQuotient > 0) { quotients.Add(lastQuotient - 1); }

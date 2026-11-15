@@ -8,7 +8,7 @@ namespace StrengthReduce
     public readonly struct StrengthReducedU128 : System.IEquatable<StrengthReducedU128>
     {
         private readonly UInt128 _multiplier;
-        private readonly bool _add;
+        private readonly bool _increment;
         private readonly UInt128 _divisor;
         private readonly int _shift;
 
@@ -22,14 +22,14 @@ namespace StrengthReduce
             {
                 _shift = WideMath.TrailingZeros(divisor);
                 _multiplier = UInt128.Zero;
-                _add = false;
+                _increment = false;
             }
             else
             {
-                (UInt128 multiplier, int shift, bool add) = WideMath.Reciprocal128(divisor);
+                (UInt128 multiplier, int shift, bool increment) = WideMath.Reciprocal128(divisor);
                 _multiplier = multiplier;
                 _shift = shift;
-                _add = add;
+                _increment = increment;
             }
         }
 
@@ -50,8 +50,13 @@ namespace StrengthReduce
         {
             WideMath.RequireInitialized(_divisor);
             if (_multiplier.IsZero) { return WideMath.ShiftRight128(numerator, _shift); }
+            if (_increment)
+            {
+                if (numerator == UInt128.MaxValue) { return WideMath.ShiftRight128(_multiplier, _shift); }
+                numerator = WideMath.Increment128(numerator);
+            }
+
             UInt128 quotient = WideMath.MultiplyHigh128(numerator, _multiplier);
-            if (_add) { quotient = WideMath.Average128(numerator, quotient); }
             return WideMath.ShiftRight128(quotient, _shift);
         }
 

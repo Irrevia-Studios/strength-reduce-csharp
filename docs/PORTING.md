@@ -22,7 +22,7 @@ uses fixed fields and widened partial products for the corresponding operation.
 
 For U8/U16/U32, the reciprocal is `floor((2^(2*w)-1)/d)+1` for non-power-of-two d.
 U8 uses a bounded 24-bit product to extract the quotient directly. U64/U128
-use a one-word reciprocal with a cached shift and correction flag, described
+use a one-word reciprocal with a cached shift and increment flag, described
 below. Quotients use the upper bits of the reciprocal product. Remainders retain the upstream
 reciprocal residue path for 8/32 bits and the quotient-product path for the
 other widths. Power-of-two division uses shifts and masks.
@@ -70,22 +70,26 @@ For a non-power-of-two divisor `d` of width `w` (64 or 128), let
 The setup division is bounded restoring division with explicit carried bits.
 The quotient fits one word because `2^k < d`. Its remainder satisfies `0 <= r < d`.
 
-If `d-r < 2^k`, store `m = p+1` and no correction. Otherwise store the low word of
-`2*p + floor(2*r/d) + 1` and enable correction. The discarded top bit is accounted
-for by the correction; the shifts here deliberately retain a fixed-width word.
+If `d-r < 2^k`, store `m = p+1` with no numerator increment. Otherwise store
+`m = p` and enable numerator increment. The latter condition implies
+`0 < r <= 2^k`, since `2^k < d < 2^(k+1)` and `d-r >= 2^k`.
 All ordinary additions, narrowing, shifts, and invalid-state guards remain explicit.
 
-For an input `n`, compute `q = high_word(n*m)`. Without correction the result is
-`q >> k`. With correction the result is `floor((n+q)/2) >> k`. The average uses
-`(n >> 1) + (q >> 1) + (n & q & 1)`: the first sum is at most `B-2`, and its final
-carry is at most one. It never forms the potentially overflowing sum `n+q`.
+The rounded-up path returns `high_word(n*m) >> k`. Its reciprocal error is
+`m*d - 2^(w+k) < 2^k`; for every `n < B` its contribution is less than `1/d`,
+so it cannot increase the truncated quotient.
 
-The uncorrected reciprocal has error `m*d - 2^(w+k) < 2^k`; for every `n < B`
-its contribution is less than `1/d`, so it cannot increase the truncated quotient.
-The corrected reciprocal is the full `w+1`-bit `ceil(2^(w+k+1)/d)`. Its error is
-less than `d < 2^(k+1)`, giving the same bound. Splitting off its top bit yields
-the average formula above; discarding the fractional low product cannot cross
-an integer quotient boundary. Powers of two retain their validated shift path.
+The rounded-down path returns `high_word((n+1)*m) >> k`. Writing `n = q*d+t`,
+its untruncated value is `(n+1)/d - r*(n+1)/(d*2^(w+k))`. The subtracted term
+is positive and at most `1/d`. If `t < d-1`, it cannot remove the fractional
+`(t+1)/d` enough to cross below `q`. If `t = d-1`, it moves the exact integer
+`q+1` strictly into `[q,q+1)`. The resulting truncated quotient is always `q`.
+
+The maximum numerator is handled before increment: when `n = B-1`, the result
+is `m >> k = floor(B/d) = floor((B-1)/d)`, because a non-power-of-two divisor
+does not divide `B`. Other increments validate the carried limb before adding;
+no path forms an overflowing numerator. Powers of two retain their validated
+shift-and-mask path. Remainders retain their validated quotient-product path.
 
 This schedule changes the internal representation from the preserved Rust source,
 while retaining the same unsigned division and remainder contract. It requires no

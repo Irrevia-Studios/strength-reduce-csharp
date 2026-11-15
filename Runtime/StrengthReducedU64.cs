@@ -8,7 +8,7 @@ namespace StrengthReduce
     public readonly struct StrengthReducedU64 : System.IEquatable<StrengthReducedU64>
     {
         private readonly ulong _multiplier;
-        private readonly bool _add;
+        private readonly bool _increment;
         private readonly ulong _divisor;
         private readonly int _shift;
 
@@ -22,14 +22,14 @@ namespace StrengthReduce
             {
                 _shift = WideMath.TrailingZeros(divisor);
                 _multiplier = 0;
-                _add = false;
+                _increment = false;
             }
             else
             {
-                (ulong multiplier, int shift, bool add) = WideMath.Reciprocal64(divisor);
+                (ulong multiplier, int shift, bool increment) = WideMath.Reciprocal64(divisor);
                 _multiplier = multiplier;
                 _shift = shift;
-                _add = add;
+                _increment = increment;
             }
         }
 
@@ -50,8 +50,13 @@ namespace StrengthReduce
         {
             WideMath.RequireInitialized(_divisor);
             if (_multiplier == 0) { return WideMath.ShiftRight64(numerator, _shift); }
+            if (_increment)
+            {
+                if (numerator == ulong.MaxValue) { return WideMath.ShiftRight64(_multiplier, _shift); }
+                numerator += 1;
+            }
+
             ulong quotient = WideMath.Multiply64(numerator, _multiplier).High;
-            if (_add) { quotient = WideMath.Average64(numerator, quotient); }
             return WideMath.ShiftRight64(quotient, _shift);
         }
 

@@ -315,17 +315,11 @@ namespace StrengthReduce
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static ulong Average64(ulong left, ulong right)
+        internal static UInt128 Increment128(UInt128 value)
         {
-            // The half-sum is at most 2^64-2; the final carry is at most one.
-            return Add64(Add64(left >> 1, right >> 1), (left & right) & 1);
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static UInt128 Average128(UInt128 left, UInt128 right)
-        {
-            return Add128(Add128(ShiftRight128(left, 1), ShiftRight128(right, 1)),
-                left & right & UInt128.One);
+            if (value.Low != ulong.MaxValue) { return new UInt128(value.High, value.Low + 1); }
+            if (value.High == ulong.MaxValue) { ThrowAdd128Overflow(); }
+            return new UInt128(Add64(value.High, 1), 0);
         }
 
         private static int FloorLog2(ulong value)
@@ -347,45 +341,31 @@ namespace StrengthReduce
             return value.High != 0 ? 64 + FloorLog2(value.High) : FloorLog2(value.Low);
         }
 
-        internal static (ulong Multiplier, int Shift, bool Add) Reciprocal64(ulong divisor)
+        internal static (ulong Multiplier, int Shift, bool Increment) Reciprocal64(ulong divisor)
         {
             RequireNonzero(divisor);
             int shift = FloorLog2(divisor);
             UInt128 wideDivisor = new UInt128(divisor);
             (UInt128 proposed, UInt128 remainder) = DivRem128(ShiftLeft128(UInt128.One, 64 + shift), wideDivisor);
             ulong multiplier = Narrow64(proposed);
-            bool add = Subtract128(wideDivisor, remainder).Low >= ShiftLeft64(1, shift);
-            if (add)
-            {
-                // Doubling retains the low word; the correction accounts for its top bit.
-                multiplier = ShiftLeft64(multiplier, 1);
-                if (ShiftLeft128(remainder, 1) >= wideDivisor) { multiplier = Add64(multiplier, 1); }
-            }
-
-            (ulong Multiplier, int Shift, bool Add) result = default;
-            result.Multiplier = Add64(multiplier, 1);
+            bool increment = Subtract128(wideDivisor, remainder).Low >= ShiftLeft64(1, shift);
+            (ulong Multiplier, int Shift, bool Increment) result = default;
+            result.Multiplier = increment ? multiplier : Add64(multiplier, 1);
             result.Shift = shift;
-            result.Add = add;
+            result.Increment = increment;
             return result;
         }
 
-        internal static (UInt128 Multiplier, int Shift, bool Add) Reciprocal128(UInt128 divisor)
+        internal static (UInt128 Multiplier, int Shift, bool Increment) Reciprocal128(UInt128 divisor)
         {
             RequireNonzero(divisor);
             int shift = FloorLog2(divisor);
             (UInt128 proposed, UInt128 remainder) = DividePower256By128(128 + shift, divisor);
-            bool add = Subtract128(divisor, remainder) >= ShiftLeft128(UInt128.One, shift);
-            if (add)
-            {
-                proposed = ShiftLeft128(proposed, 1);
-                bool carry = (remainder.High >> 63) != 0;
-                if (carry || ShiftLeft128(remainder, 1) >= divisor) { proposed = Add128(proposed, UInt128.One); }
-            }
-
-            (UInt128 Multiplier, int Shift, bool Add) result = default;
-            result.Multiplier = Add128(proposed, UInt128.One);
+            bool increment = Subtract128(divisor, remainder) >= ShiftLeft128(UInt128.One, shift);
+            (UInt128 Multiplier, int Shift, bool Increment) result = default;
+            result.Multiplier = increment ? proposed : Add128(proposed, UInt128.One);
             result.Shift = shift;
-            result.Add = add;
+            result.Increment = increment;
             return result;
         }
 
