@@ -18,7 +18,7 @@ def source_hashes(root):
     files = set(root.glob('*.py')) | set(root.glob('*.csproj'))
     for directory in ('Runtime', 'tests~', 'Samples~'):
         files.update(path for path in (root / directory).rglob('*')
-                     if path.is_file() and path.suffix in ('.cs', '.rs', '.csproj', '.py', '.asmdef')
+                     if path.is_file() and path.suffix in ('.cs', '.rs', '.csproj', '.py', '.asmdef', '.rsp')
                      and not {'bin', 'obj', '__pycache__'}.intersection(path.relative_to(root).parts))
     for name in ('global.json', 'Directory.Build.props', 'NuGet.Config', '.editorconfig', 'package.json'):
         if (root / name).is_file():
