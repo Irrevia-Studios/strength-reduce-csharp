@@ -95,9 +95,31 @@ This schedule changes the internal representation from the preserved Rust source
 while retaining the same unsigned division and remainder contract. It requires no
 new runtime dependency, architecture-specific operation, or native library.
 
-Native-size instances cache the process width only after validating it in the
-constructor. Every consuming operation validates the cached width. The default
-zero-width state still rejects consumption, and the cold error path checks the
-actual process width to preserve unsupported-platform rejection. No mutable
-static width cache is used. U128 multiplication can return only its upper half
-when the division kernel needs no lower-half result.
+Native-size construction validates the actual process width before creating
+its cached divisor. The process width is fixed for the lifetime of a valid
+value. Consuming operations validate the cached divisor's initialized state;
+the cold default-value error path rechecks the actual process width to retain
+unsupported-platform rejection. No separate width cache or mutable static
+state is required. U128 multiplication can return only its upper half when the
+division kernel needs no lower-half result.
+
+Native result conversion selects its narrowing path from the native integer's
+all-ones mask after validating initialization. The mask uses ordinary
+C# 9 integer operations and becomes a platform constant in native compilation.
+The 32-bit path still explicitly checks its result before conversion. This does
+not remove supported-width or default-state guards.
+The conversion helper is independent of divisor state; every public caller
+validates initialization before producing a value for conversion.
+CA1508 is suppressed only on this private conversion because its branch is
+deliberately constant for a given native width. The compiler emits native
+integer conversion, bitwise complement, and unsigned widening instructions;
+no UIntPtr size query is needed to choose the conversion path.
+
+U128 multiplication selects a narrower product when the numerator's high limb
+fits 32 bits. The explicit bound precedes narrowing. Two 32-by-64 products then
+replace full 64-by-64 products; every scalar product still has two 32-bit factors,
+and each combined middle sum is below `2^64`. The other numerators retain the
+full-width kernel. The same carry schedule and final overflow guard apply to
+both paths. This dispatch does not assume a particular divisor.
+Power-of-two, maximum-input, and reciprocal branches share one final guarded
+shift, avoiding duplicate shift-control flow in the native division method.

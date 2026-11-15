@@ -49,14 +49,22 @@ namespace StrengthReduce
         public UInt128 Divide(UInt128 numerator)
         {
             WideMath.RequireInitialized(_divisor);
-            if (_multiplier.IsZero) { return WideMath.ShiftRight128(numerator, _shift); }
-            if (_increment)
+            UInt128 quotient = numerator;
+            if (!_multiplier.IsZero)
             {
-                if (numerator == UInt128.MaxValue) { return WideMath.ShiftRight128(_multiplier, _shift); }
-                numerator = WideMath.Increment128(numerator);
+                if (_increment && numerator == UInt128.MaxValue)
+                {
+                    quotient = _multiplier;
+                }
+                else
+                {
+                    if (_increment) { numerator = WideMath.Increment128(numerator); }
+                    quotient = numerator.High <= uint.MaxValue
+                        ? WideMath.MultiplyHigh96(numerator.Low, WideMath.Narrow32(numerator.High), _multiplier)
+                        : WideMath.MultiplyHigh128(numerator, _multiplier);
+                }
             }
 
-            UInt128 quotient = WideMath.MultiplyHigh128(numerator, _multiplier);
             return WideMath.ShiftRight128(quotient, _shift);
         }
 

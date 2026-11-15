@@ -395,7 +395,8 @@ internal static class Program
                 if (divisor.IsZero) { continue; }
                 foreach (BigInteger numerator in new[] {
                     maximum, maximum - 1, (BigInteger.One << 64) - 1,
-                    (BigInteger.One << 65) - 1, maximum - (BigInteger.One << 64)
+                    (BigInteger.One << 65) - 1, maximum - (BigInteger.One << 64),
+                    (BigInteger.One << 96) - 1, BigInteger.One << 96, (BigInteger.One << 96) + 1
                 })
                 {
                     if (numerator < 0 || numerator > maximum) { continue; }

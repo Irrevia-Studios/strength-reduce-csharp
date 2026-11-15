@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // C# rewrite of the strength_reduce native-size API; see docs/PORTING.md.
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 namespace StrengthReduce
@@ -9,13 +10,11 @@ namespace StrengthReduce
     public readonly struct StrengthReducedUSize : System.IEquatable<StrengthReducedUSize>
     {
         private readonly StrengthReducedU64 _reduced;
-        private readonly int _nativeWidth;
 
         /// <summary>Creates a reciprocal divisor; zero is rejected explicitly.</summary>
         public StrengthReducedUSize(UIntPtr divisor)
         {
-            _nativeWidth = UIntPtr.Size;
-            ValidateNativeWidth(_nativeWidth);
+            ValidateNativeWidth(UIntPtr.Size);
             _reduced = new StrengthReducedU64((ulong)(nuint)divisor);
         }
 
@@ -29,7 +28,7 @@ namespace StrengthReduce
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public UIntPtr Divide(UIntPtr numerator)
         {
-            RequireNativeWidth();
+            RequireInitialized();
             return ToNative(_reduced.Divide((ulong)(nuint)numerator));
         }
 
@@ -37,7 +36,7 @@ namespace StrengthReduce
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public UIntPtr Remainder(UIntPtr numerator)
         {
-            RequireNativeWidth();
+            RequireInitialized();
             return ToNative(_reduced.Remainder((ulong)(nuint)numerator));
         }
 
@@ -45,7 +44,7 @@ namespace StrengthReduce
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public (UIntPtr Quotient, UIntPtr Remainder) DivRem(UIntPtr numerator)
         {
-            RequireNativeWidth();
+            RequireInitialized();
             (ulong quotient, ulong remainder) = _reduced.DivRem((ulong)(nuint)numerator);
             (UIntPtr Quotient, UIntPtr Remainder) result = default;
             result.Quotient = ToNative(quotient);
@@ -65,9 +64,9 @@ namespace StrengthReduce
         public static UIntPtr operator %(UIntPtr numerator, StrengthReducedUSize divisor) => divisor.Remainder(numerator);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void RequireNativeWidth()
+        private void RequireInitialized()
         {
-            ValidateNativeWidth(_nativeWidth);
+            if (!_reduced.IsValid) { throw CreateNativeWidthException(0); }
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -77,10 +76,11 @@ namespace StrengthReduce
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private UIntPtr ToNative(ulong value)
+        [SuppressMessage("Maintainability", "CA1508:Avoid dead conditional code",
+            Justification = "Native integer width selects explicit narrowing on 32-bit targets.")]
+        private static UIntPtr ToNative(ulong value)
         {
-            RequireNativeWidth();
-            if (_nativeWidth == 4)
+            if ((ulong)(~(nuint)0) == uint.MaxValue)
             {
                 uint narrowed = WideMath.Narrow32(value);
                 return (nuint)narrowed;

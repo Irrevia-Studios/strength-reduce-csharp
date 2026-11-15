@@ -315,6 +315,30 @@ namespace StrengthReduce
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static UInt128 Multiply32By64(uint left, ulong right)
+        {
+            ulong low = left * (right & Mask32);
+            ulong middle = Add64(left * (right >> 32), low >> 32);
+            return new UInt128(middle >> 32, (middle << 32) | (low & Mask32));
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal static UInt128 MultiplyHigh96(ulong low, uint high, UInt128 right)
+        {
+            ulong p00High = Multiply64(low, right.Low).High;
+            UInt128 p01 = Multiply64(low, right.High);
+            UInt128 p10 = Multiply32By64(high, right.Low);
+            UInt128 p11 = Multiply32By64(high, right.High);
+            (ulong middle1, ulong c1) = AddCarry(p00High, p01.Low);
+            (ulong _, ulong c2) = AddCarry(middle1, p10.Low);
+            (ulong middle2, ulong c3) = AddCarry(p01.High, p10.High);
+            (ulong middle3, ulong c4) = AddCarry(middle2, p11.Low);
+            (ulong limb2, ulong c5) = AddCarry(middle3, c1 + c2);
+            ulong limb3 = Add64(p11.High, c3 + c4 + c5);
+            return new UInt128(limb3, limb2);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static UInt128 Increment128(UInt128 value)
         {
             if (value.Low != ulong.MaxValue) { return new UInt128(value.High, value.Low + 1); }
